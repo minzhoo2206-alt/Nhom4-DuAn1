@@ -1,0 +1,60 @@
+# ========================================
+# 1. Environment and sensitive information
+# ========================================
+.env
+.env.*
+!.env.example
+
+# ========================================
+# 2. Composer dependencies
+# ========================================
+/vendor/
+
+# ========================================
+# 3. Node.js dependencies
+# ========================================
+/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ========================================
+# 4. Application storage
+# ========================================
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+/storage/cache/*
+!/storage/cache/.gitkeep
+
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+
+# ========================================
+# 5. Uploaded files
+# ========================================
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# ========================================
+# 6. IDE and editor
+# ========================================
+/.vscode/
+/.idea/
+*.swp
+
+# ========================================
+# 7. Operating system files
+# ========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ========================================
+# 8. Temporary files and backups
+# ========================================
+*.log
+*.tmp
+*.bak
+*.zip
+*.rar
