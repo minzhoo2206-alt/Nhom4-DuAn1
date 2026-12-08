@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\BrandController;
+use App\Controllers\CatalogController;
+use App\Controllers\CategoryController;
+use App\Controllers\InventoryController;
+use App\Controllers\ProductController;
+use App\Controllers\ProductDetailController;
+
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Database;
@@ -143,6 +150,9 @@ try {
 
         $html .= '<h1>PhoneStore</h1>';
         $html .= '<p>Phone Store - MVC Core is running!</p>';
+        $html .= '<p>';
+        $html .= '<a href="/products">Xem danh sách điện thoại</a>';
+        $html .= '</p>';
 
         if (is_string($success) && $success !== '') {
             $html .= '<p role="status">';
@@ -193,6 +203,25 @@ try {
 
         return $html;
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public Product Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Product catalog, search and filters.
+    $router->get(
+        '/products',
+        [CatalogController::class, 'index']
+    );
+
+    // Product detail and variant selection.
+    $router->get(
+        '/products/{slug:[a-z0-9-]+}',
+        [ProductDetailController::class, 'show']
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -268,6 +297,32 @@ try {
 
         $html .= '<p>Admin access granted.</p>';
 
+        $html .= '<h2>Quản lý cửa hàng</h2>';
+
+        $html .= '<ul>';
+
+        $html .= '<li>';
+        $html .= '<a href="/admin/categories">Quản lý danh mục</a>';
+        $html .= '</li>';
+
+        $html .= '<li>';
+        $html .= '<a href="/admin/brands">Quản lý thương hiệu</a>';
+        $html .= '</li>';
+
+        $html .= '<li>';
+        $html .= '<a href="/admin/products">Quản lý sản phẩm</a>';
+        $html .= '</li>';
+
+        $html .= '<li>';
+        $html .= '<a href="/admin/inventory">Quản lý tồn kho</a>';
+        $html .= '</li>';
+
+        $html .= '<li>';
+        $html .= '<a href="/admin/inventory/history">Lịch sử kho</a>';
+        $html .= '</li>';
+
+        $html .= '</ul>';
+
         $html .= '<p>';
         $html .= '<a href="/">Về trang chủ</a>';
         $html .= '</p>';
@@ -287,6 +342,204 @@ try {
 
         return $html;
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Category Routes
+    |--------------------------------------------------------------------------
+    */
+
+    $router->get(
+        '/admin/categories',
+        [CategoryController::class, 'index']
+    );
+
+    $router->get(
+        '/admin/categories/create',
+        [CategoryController::class, 'create']
+    );
+
+    $router->post(
+        '/admin/categories/store',
+        [CategoryController::class, 'store']
+    );
+
+    $router->get(
+        '/admin/categories/{id:[1-9][0-9]*}/edit',
+        [CategoryController::class, 'edit']
+    );
+
+    $router->post(
+        '/admin/categories/{id:[1-9][0-9]*}/update',
+        [CategoryController::class, 'update']
+    );
+
+    $router->post(
+        '/admin/categories/{id:[1-9][0-9]*}/delete',
+        [CategoryController::class, 'destroy']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Brand Routes
+    |--------------------------------------------------------------------------
+    */
+
+    $router->get(
+        '/admin/brands',
+        [BrandController::class, 'index']
+    );
+
+    $router->get(
+        '/admin/brands/create',
+        [BrandController::class, 'create']
+    );
+
+    $router->post(
+        '/admin/brands/store',
+        [BrandController::class, 'store']
+    );
+
+    $router->get(
+        '/admin/brands/{id:[1-9][0-9]*}/edit',
+        [BrandController::class, 'edit']
+    );
+
+    $router->post(
+        '/admin/brands/{id:[1-9][0-9]*}/update',
+        [BrandController::class, 'update']
+    );
+
+    $router->post(
+        '/admin/brands/{id:[1-9][0-9]*}/delete',
+        [BrandController::class, 'destroy']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Product Routes
+    |--------------------------------------------------------------------------
+    */
+
+    $router->get(
+        '/admin/products',
+        [ProductController::class, 'index']
+    );
+
+    $router->get(
+        '/admin/products/create',
+        [ProductController::class, 'create']
+    );
+
+    $router->post(
+        '/admin/products/store',
+        [ProductController::class, 'store']
+    );
+
+    $router->get(
+        '/admin/products/{id:[1-9][0-9]*}/edit',
+        [ProductController::class, 'edit']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/update',
+        [ProductController::class, 'update']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/activate',
+        [ProductController::class, 'activate']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/deactivate',
+        [ProductController::class, 'deactivate']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Product Variant Routes
+    |--------------------------------------------------------------------------
+    */
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/variants/store',
+        [ProductController::class, 'storeVariant']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/variants/{variantId:[1-9][0-9]*}/update',
+        [ProductController::class, 'updateVariant']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/variants/{variantId:[1-9][0-9]*}/activate',
+        [ProductController::class, 'activateVariant']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/variants/{variantId:[1-9][0-9]*}/deactivate',
+        [ProductController::class, 'deactivateVariant']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Product Image Routes
+    |--------------------------------------------------------------------------
+    */
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/images/store',
+        [ProductController::class, 'storeImages']
+    );
+
+    $router->post(
+        '/admin/products/{id:[1-9][0-9]*}/images/{imageId:[1-9][0-9]*}/delete',
+        [ProductController::class, 'destroyImage']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Inventory Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Inventory overview.
+    $router->get(
+        '/admin/inventory',
+        [InventoryController::class, 'index']
+    );
+
+    // Inventory transaction history.
+    $router->get(
+        '/admin/inventory/history',
+        [InventoryController::class, 'history']
+    );
+
+    // Variant inventory detail.
+    $router->get(
+        '/admin/inventory/{id:[1-9][0-9]*}',
+        [InventoryController::class, 'show']
+    );
+
+    // Import stock.
+    $router->post(
+        '/admin/inventory/{id:[1-9][0-9]*}/import',
+        [InventoryController::class, 'importStock']
+    );
+
+    // Export stock.
+    $router->post(
+        '/admin/inventory/{id:[1-9][0-9]*}/export',
+        [InventoryController::class, 'exportStock']
+    );
+
+    // Adjust stock.
+    $router->post(
+        '/admin/inventory/{id:[1-9][0-9]*}/adjust',
+        [InventoryController::class, 'adjustStock']
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -343,7 +596,6 @@ try {
         $_SERVER['REQUEST_METHOD'] ?? 'GET',
         $_SERVER['REQUEST_URI'] ?? '/'
     );
-
 } catch (Throwable $exception) {
     /*
     |--------------------------------------------------------------------------
@@ -353,11 +605,11 @@ try {
 
     error_log(
         '[Application] '
-        . get_class($exception)
-        . ' at '
-        . $exception->getFile()
-        . ':'
-        . $exception->getLine()
+            . get_class($exception)
+            . ' at '
+            . $exception->getFile()
+            . ':'
+            . $exception->getLine()
     );
 
     if (!headers_sent()) {
