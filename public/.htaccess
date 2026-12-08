@@ -1,0 +1,25 @@
+# ==================================================
+# Phone Store - Apache Configuration
+# ==================================================
+
+# Disable directory listing and MultiViews
+Options -Indexes -MultiViews
+
+# Default entry point
+DirectoryIndex index.php
+
+# Protect sensitive files
+<FilesMatch "(?i)^(?:\..*|composer\.(?:json|lock)|.*\.(?:sql|log|ini|bak|env))$">
+    Require all denied
+</FilesMatch>
+
+# Enable URL rewriting
+RewriteEngine On
+
+# Allow existing files and directories
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Forward dynamic requests to Front Controller
+RewriteRule ^ index.php [QSA,L]
