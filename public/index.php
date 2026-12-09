@@ -9,6 +9,13 @@ use App\Controllers\CategoryController;
 use App\Controllers\InventoryController;
 use App\Controllers\ProductController;
 use App\Controllers\ProductDetailController;
+use App\Controllers\CartController;
+use App\Controllers\CheckoutController;
+use App\Controllers\PaymentController;
+use App\Controllers\OrderController;
+use App\Controllers\AdminOrderController;
+use App\Controllers\AdminCouponController;
+use App\Controllers\AddressController;
 
 use App\Core\Auth;
 use App\Core\Csrf;
@@ -16,6 +23,7 @@ use App\Core\Database;
 use App\Core\Router;
 use App\Core\Session;
 use App\Core\View;
+
 use Dotenv\Dotenv;
 
 define('BASE_PATH', dirname(__DIR__));
@@ -132,7 +140,7 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Temporary homepage for authentication testing.
+    // Temporary homepage.
     $router->get('/', static function (): string {
         $user = Auth::user();
 
@@ -150,9 +158,17 @@ try {
 
         $html .= '<h1>PhoneStore</h1>';
         $html .= '<p>Phone Store - MVC Core is running!</p>';
+
         $html .= '<p>';
         $html .= '<a href="/products">Xem danh sách điện thoại</a>';
         $html .= '</p>';
+
+        // Guest and customer cart navigation.
+        if ($user === null || Auth::isCustomer()) {
+            $html .= '<p>';
+            $html .= '<a href="/cart">Giỏ hàng</a>';
+            $html .= '</p>';
+        }
 
         if (is_string($success) && $success !== '') {
             $html .= '<p role="status">';
@@ -166,6 +182,7 @@ try {
             $html .= '<a href="/login">Đăng nhập</a>';
             $html .= ' | ';
             $html .= '<a href="/register">Đăng ký</a>';
+
         } else {
             $html .= '<p>Xin chào, ';
             $html .= View::escape($user['name']);
@@ -181,12 +198,33 @@ try {
                 : 'Customer';
             $html .= '</p>';
 
+            // Admin navigation.
             if (Auth::isAdmin()) {
                 $html .= '<p>';
                 $html .= '<a href="/admin">Trang quản trị</a>';
                 $html .= '</p>';
             }
 
+            // Customer commerce navigation.
+            if (Auth::isCustomer()) {
+                $html .= '<ul>';
+
+                $html .= '<li>';
+                $html .= '<a href="/checkout">Thanh toán</a>';
+                $html .= '</li>';
+
+                $html .= '<li>';
+                $html .= '<a href="/orders">Đơn hàng của tôi</a>';
+                $html .= '</li>';
+
+                $html .= '<li>';
+                $html .= '<a href="/addresses">Địa chỉ nhận hàng</a>';
+                $html .= '</li>';
+
+                $html .= '</ul>';
+            }
+
+            // Secure logout form.
             $html .= '<form action="/logout" method="POST">';
 
             $html .= Csrf::field();
@@ -203,7 +241,6 @@ try {
 
         return $html;
     });
-
 
     /*
     |--------------------------------------------------------------------------
@@ -265,7 +302,7 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Temporary protected admin page.
+    // Temporary protected admin dashboard.
     $router->get('/admin', static function (): string {
         Auth::requireAdmin();
 
@@ -301,24 +338,39 @@ try {
 
         $html .= '<ul>';
 
+        // Category management.
         $html .= '<li>';
         $html .= '<a href="/admin/categories">Quản lý danh mục</a>';
         $html .= '</li>';
 
+        // Brand management.
         $html .= '<li>';
         $html .= '<a href="/admin/brands">Quản lý thương hiệu</a>';
         $html .= '</li>';
 
+        // Product management.
         $html .= '<li>';
         $html .= '<a href="/admin/products">Quản lý sản phẩm</a>';
         $html .= '</li>';
 
+        // Inventory management.
         $html .= '<li>';
         $html .= '<a href="/admin/inventory">Quản lý tồn kho</a>';
         $html .= '</li>';
 
+        // Inventory history.
         $html .= '<li>';
         $html .= '<a href="/admin/inventory/history">Lịch sử kho</a>';
+        $html .= '</li>';
+
+        // Order management.
+        $html .= '<li>';
+        $html .= '<a href="/admin/orders">Quản lý đơn hàng</a>';
+        $html .= '</li>';
+
+        // Coupon management.
+        $html .= '<li>';
+        $html .= '<a href="/admin/coupons">Quản lý mã giảm giá</a>';
         $html .= '</li>';
 
         $html .= '</ul>';
@@ -342,7 +394,6 @@ try {
 
         return $html;
     });
-
 
     /*
     |--------------------------------------------------------------------------
@@ -543,6 +594,276 @@ try {
 
     /*
     |--------------------------------------------------------------------------
+    | Commerce Cart Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Display shopping cart.
+    $router->get(
+        '/cart',
+        [CartController::class, 'index']
+    );
+
+    // Add product variant to cart.
+    $router->post(
+        '/cart/add',
+        [CartController::class, 'add']
+    );
+
+    // Update cart item quantity.
+    $router->post(
+        '/cart/update',
+        [CartController::class, 'update']
+    );
+
+    // Remove cart item.
+    $router->post(
+        '/cart/remove',
+        [CartController::class, 'remove']
+    );
+
+    // Clear shopping cart.
+    $router->post(
+        '/cart/clear',
+        [CartController::class, 'clear']
+    );
+
+    // Apply discount coupon.
+    $router->post(
+        '/cart/coupon/apply',
+        [CartController::class, 'applyCoupon']
+    );
+
+    // Remove discount coupon.
+    $router->post(
+        '/cart/coupon/remove',
+        [CartController::class, 'removeCoupon']
+    );
+
+    // Merge guest cart into customer cart.
+    $router->post(
+        '/cart/merge',
+        [CartController::class, 'merge']
+    );
+
+    // Discard remaining guest cart items.
+    $router->post(
+        '/cart/merge/discard',
+        [CartController::class, 'discardPending']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Commerce Checkout Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Display checkout page.
+    $router->get(
+        '/checkout',
+        [CheckoutController::class, 'index']
+    );
+
+    // Place order.
+    $router->post(
+        '/checkout/place-order',
+        [CheckoutController::class, 'placeOrder']
+    );
+
+    // Display successful order placement.
+    $router->get(
+        '/checkout/success/{id:[1-9][0-9]*}',
+        [CheckoutController::class, 'success']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Commerce VNPay Payment Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Create VNPay payment URL.
+    $router->post(
+        '/payment/vnpay/create',
+        [PaymentController::class, 'create']
+    );
+
+    // Browser return from VNPay.
+    $router->get(
+        '/payment/vnpay/return',
+        [PaymentController::class, 'vnpayReturn']
+    );
+
+    // Server-to-server VNPay notification.
+    $router->get(
+        '/payment/vnpay/ipn',
+        [PaymentController::class, 'vnpayIpn']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Commerce Customer Order Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Customer order list.
+    $router->get(
+        '/orders',
+        [OrderController::class, 'index']
+    );
+
+    // Customer order detail.
+    $router->get(
+        '/orders/{id:[1-9][0-9]*}',
+        [OrderController::class, 'show']
+    );
+
+    // Cancel customer order.
+    $router->post(
+        '/orders/{id:[1-9][0-9]*}/cancel',
+        [OrderController::class, 'cancel']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Commerce Admin Order Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Admin order list.
+    $router->get(
+        '/admin/orders',
+        [AdminOrderController::class, 'index']
+    );
+
+    // Admin order detail.
+    $router->get(
+        '/admin/orders/{id:[1-9][0-9]*}',
+        [AdminOrderController::class, 'show']
+    );
+
+    // Confirm pending order.
+    $router->post(
+        '/admin/orders/{id:[1-9][0-9]*}/confirm',
+        [AdminOrderController::class, 'confirm']
+    );
+
+    // Start shipping.
+    $router->post(
+        '/admin/orders/{id:[1-9][0-9]*}/ship',
+        [AdminOrderController::class, 'ship']
+    );
+
+    // Complete order.
+    $router->post(
+        '/admin/orders/{id:[1-9][0-9]*}/complete',
+        [AdminOrderController::class, 'complete']
+    );
+
+    // Cancel order.
+    $router->post(
+        '/admin/orders/{id:[1-9][0-9]*}/cancel',
+        [AdminOrderController::class, 'cancel']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Commerce Admin Coupon Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Coupon list.
+    $router->get(
+        '/admin/coupons',
+        [AdminCouponController::class, 'index']
+    );
+
+    // Display create coupon form.
+    $router->get(
+        '/admin/coupons/create',
+        [AdminCouponController::class, 'create']
+    );
+
+    // Store new coupon.
+    $router->post(
+        '/admin/coupons/store',
+        [AdminCouponController::class, 'store']
+    );
+
+    // Display edit coupon form.
+    $router->get(
+        '/admin/coupons/{id:[1-9][0-9]*}/edit',
+        [AdminCouponController::class, 'edit']
+    );
+
+    // Update coupon.
+    $router->post(
+        '/admin/coupons/{id:[1-9][0-9]*}/update',
+        [AdminCouponController::class, 'update']
+    );
+
+    // Activate coupon.
+    $router->post(
+        '/admin/coupons/{id:[1-9][0-9]*}/activate',
+        [AdminCouponController::class, 'activate']
+    );
+
+    // Deactivate coupon.
+    $router->post(
+        '/admin/coupons/{id:[1-9][0-9]*}/deactivate',
+        [AdminCouponController::class, 'deactivate']
+    );
+
+    // Coupon usage history.
+    $router->get(
+        '/admin/coupons/{id:[1-9][0-9]*}/usages',
+        [AdminCouponController::class, 'usages']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Commerce Customer Address Routes
+    |--------------------------------------------------------------------------
+    */
+
+    // Customer address list.
+    $router->get(
+        '/addresses',
+        [AddressController::class, 'index']
+    );
+
+    // Display create address form.
+    $router->get(
+        '/addresses/create',
+        [AddressController::class, 'create']
+    );
+
+    // Store new address.
+    $router->post(
+        '/addresses/store',
+        [AddressController::class, 'store']
+    );
+
+    // Display edit address form.
+    $router->get(
+        '/addresses/{id:[1-9][0-9]*}/edit',
+        [AddressController::class, 'edit']
+    );
+
+    // Update owned address.
+    $router->post(
+        '/addresses/{id:[1-9][0-9]*}/update',
+        [AddressController::class, 'update']
+    );
+
+    // Delete owned address.
+    $router->post(
+        '/addresses/{id:[1-9][0-9]*}/delete',
+        [AddressController::class, 'delete']
+    );
+
+    /*
+    |--------------------------------------------------------------------------
     | Development Routes
     |--------------------------------------------------------------------------
     */
@@ -596,6 +917,7 @@ try {
         $_SERVER['REQUEST_METHOD'] ?? 'GET',
         $_SERVER['REQUEST_URI'] ?? '/'
     );
+
 } catch (Throwable $exception) {
     /*
     |--------------------------------------------------------------------------
