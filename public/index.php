@@ -17,13 +17,10 @@ use App\Controllers\OrderController;
 use App\Controllers\AdminOrderController;
 use App\Controllers\AdminCouponController;
 use App\Controllers\AddressController;
+use App\Controllers\Admin\DashboardController;
 
-use App\Core\Auth;
-use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\Router;
-use App\Core\Session;
-use App\Core\View;
 
 use Dotenv\Dotenv;
 
@@ -118,13 +115,9 @@ try {
     */
 
     header('Content-Type: text/html; charset=utf-8');
-
     header('X-Content-Type-Options: nosniff');
-
     header('X-Frame-Options: SAMEORIGIN');
-
     header('Referrer-Policy: strict-origin-when-cross-origin');
-
     header('Cache-Control: no-store, private');
 
     /*
@@ -141,8 +134,6 @@ try {
     |--------------------------------------------------------------------------
     */
 
-
-    // Homepage.
     $router->get(
         '/',
         [HomeController::class, 'index']
@@ -154,13 +145,11 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Product catalog, search and filters.
     $router->get(
         '/products',
         [CatalogController::class, 'index']
     );
 
-    // Product detail and variant selection.
     $router->get(
         '/products/{slug:[a-z0-9-]+}',
         [ProductDetailController::class, 'show']
@@ -172,31 +161,26 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Display login form.
     $router->get(
         '/login',
         [AuthController::class, 'showLogin']
     );
 
-    // Handle login request.
     $router->post(
         '/login',
         [AuthController::class, 'login']
     );
 
-    // Display registration form.
     $router->get(
         '/register',
         [AuthController::class, 'showRegister']
     );
 
-    // Handle registration request.
     $router->post(
         '/register',
         [AuthController::class, 'register']
     );
 
-    // Handle logout request.
     $router->post(
         '/logout',
         [AuthController::class, 'logout']
@@ -204,102 +188,14 @@ try {
 
     /*
     |--------------------------------------------------------------------------
-    | Admin Routes
+    | Admin Dashboard Routes
     |--------------------------------------------------------------------------
     */
 
-    // Temporary protected admin dashboard.
-    $router->get('/admin', static function (): string {
-        Auth::requireAdmin();
-
-        $user = Auth::user();
-
-        $success = Session::getFlash('success');
-
-        $html = '<!DOCTYPE html>';
-        $html .= '<html lang="vi">';
-        $html .= '<head>';
-        $html .= '<meta charset="UTF-8">';
-        $html .= '<meta name="viewport" ';
-        $html .= 'content="width=device-width, initial-scale=1">';
-        $html .= '<title>PhoneStore - Admin</title>';
-        $html .= '</head>';
-        $html .= '<body>';
-
-        $html .= '<h1>Admin Dashboard</h1>';
-
-        if (is_string($success) && $success !== '') {
-            $html .= '<p role="status">';
-            $html .= View::escape($success);
-            $html .= '</p>';
-        }
-
-        $html .= '<p>Xin chào quản trị viên, ';
-        $html .= View::escape($user['name'] ?? '');
-        $html .= '!</p>';
-
-        $html .= '<p>Admin access granted.</p>';
-
-        $html .= '<h2>Quản lý cửa hàng</h2>';
-
-        $html .= '<ul>';
-
-        // Category management.
-        $html .= '<li>';
-        $html .= '<a href="/admin/categories">Quản lý danh mục</a>';
-        $html .= '</li>';
-
-        // Brand management.
-        $html .= '<li>';
-        $html .= '<a href="/admin/brands">Quản lý thương hiệu</a>';
-        $html .= '</li>';
-
-        // Product management.
-        $html .= '<li>';
-        $html .= '<a href="/admin/products">Quản lý sản phẩm</a>';
-        $html .= '</li>';
-
-        // Inventory management.
-        $html .= '<li>';
-        $html .= '<a href="/admin/inventory">Quản lý tồn kho</a>';
-        $html .= '</li>';
-
-        // Inventory history.
-        $html .= '<li>';
-        $html .= '<a href="/admin/inventory/history">Lịch sử kho</a>';
-        $html .= '</li>';
-
-        // Order management.
-        $html .= '<li>';
-        $html .= '<a href="/admin/orders">Quản lý đơn hàng</a>';
-        $html .= '</li>';
-
-        // Coupon management.
-        $html .= '<li>';
-        $html .= '<a href="/admin/coupons">Quản lý mã giảm giá</a>';
-        $html .= '</li>';
-
-        $html .= '</ul>';
-
-        $html .= '<p>';
-        $html .= '<a href="/">Về trang chủ</a>';
-        $html .= '</p>';
-
-        $html .= '<form action="/logout" method="POST">';
-
-        $html .= Csrf::field();
-
-        $html .= '<button type="submit">';
-        $html .= 'Đăng xuất';
-        $html .= '</button>';
-
-        $html .= '</form>';
-
-        $html .= '</body>';
-        $html .= '</html>';
-
-        return $html;
-    });
+    $router->get(
+        '/admin',
+        [DashboardController::class, 'index']
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -462,37 +358,31 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Inventory overview.
     $router->get(
         '/admin/inventory',
         [InventoryController::class, 'index']
     );
 
-    // Inventory transaction history.
     $router->get(
         '/admin/inventory/history',
         [InventoryController::class, 'history']
     );
 
-    // Variant inventory detail.
     $router->get(
         '/admin/inventory/{id:[1-9][0-9]*}',
         [InventoryController::class, 'show']
     );
 
-    // Import stock.
     $router->post(
         '/admin/inventory/{id:[1-9][0-9]*}/import',
         [InventoryController::class, 'importStock']
     );
 
-    // Export stock.
     $router->post(
         '/admin/inventory/{id:[1-9][0-9]*}/export',
         [InventoryController::class, 'exportStock']
     );
 
-    // Adjust stock.
     $router->post(
         '/admin/inventory/{id:[1-9][0-9]*}/adjust',
         [InventoryController::class, 'adjustStock']
@@ -504,55 +394,46 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Display shopping cart.
     $router->get(
         '/cart',
         [CartController::class, 'index']
     );
 
-    // Add product variant to cart.
     $router->post(
         '/cart/add',
         [CartController::class, 'add']
     );
 
-    // Update cart item quantity.
     $router->post(
         '/cart/update',
         [CartController::class, 'update']
     );
 
-    // Remove cart item.
     $router->post(
         '/cart/remove',
         [CartController::class, 'remove']
     );
 
-    // Clear shopping cart.
     $router->post(
         '/cart/clear',
         [CartController::class, 'clear']
     );
 
-    // Apply discount coupon.
     $router->post(
         '/cart/coupon/apply',
         [CartController::class, 'applyCoupon']
     );
 
-    // Remove discount coupon.
     $router->post(
         '/cart/coupon/remove',
         [CartController::class, 'removeCoupon']
     );
 
-    // Merge guest cart into customer cart.
     $router->post(
         '/cart/merge',
         [CartController::class, 'merge']
     );
 
-    // Discard remaining guest cart items.
     $router->post(
         '/cart/merge/discard',
         [CartController::class, 'discardPending']
@@ -564,19 +445,16 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Display checkout page.
     $router->get(
         '/checkout',
         [CheckoutController::class, 'index']
     );
 
-    // Place order.
     $router->post(
         '/checkout/place-order',
         [CheckoutController::class, 'placeOrder']
     );
 
-    // Display successful order placement.
     $router->get(
         '/checkout/success/{id:[1-9][0-9]*}',
         [CheckoutController::class, 'success']
@@ -588,19 +466,16 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Create VNPay payment URL.
     $router->post(
         '/payment/vnpay/create',
         [PaymentController::class, 'create']
     );
 
-    // Browser return from VNPay.
     $router->get(
         '/payment/vnpay/return',
         [PaymentController::class, 'vnpayReturn']
     );
 
-    // Server-to-server VNPay notification.
     $router->get(
         '/payment/vnpay/ipn',
         [PaymentController::class, 'vnpayIpn']
@@ -612,19 +487,16 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Customer order list.
     $router->get(
         '/orders',
         [OrderController::class, 'index']
     );
 
-    // Customer order detail.
     $router->get(
         '/orders/{id:[1-9][0-9]*}',
         [OrderController::class, 'show']
     );
 
-    // Cancel customer order.
     $router->post(
         '/orders/{id:[1-9][0-9]*}/cancel',
         [OrderController::class, 'cancel']
@@ -636,37 +508,31 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Admin order list.
     $router->get(
         '/admin/orders',
         [AdminOrderController::class, 'index']
     );
 
-    // Admin order detail.
     $router->get(
         '/admin/orders/{id:[1-9][0-9]*}',
         [AdminOrderController::class, 'show']
     );
 
-    // Confirm pending order.
     $router->post(
         '/admin/orders/{id:[1-9][0-9]*}/confirm',
         [AdminOrderController::class, 'confirm']
     );
 
-    // Start shipping.
     $router->post(
         '/admin/orders/{id:[1-9][0-9]*}/ship',
         [AdminOrderController::class, 'ship']
     );
 
-    // Complete order.
     $router->post(
         '/admin/orders/{id:[1-9][0-9]*}/complete',
         [AdminOrderController::class, 'complete']
     );
 
-    // Cancel order.
     $router->post(
         '/admin/orders/{id:[1-9][0-9]*}/cancel',
         [AdminOrderController::class, 'cancel']
@@ -678,49 +544,41 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Coupon list.
     $router->get(
         '/admin/coupons',
         [AdminCouponController::class, 'index']
     );
 
-    // Display create coupon form.
     $router->get(
         '/admin/coupons/create',
         [AdminCouponController::class, 'create']
     );
 
-    // Store new coupon.
     $router->post(
         '/admin/coupons/store',
         [AdminCouponController::class, 'store']
     );
 
-    // Display edit coupon form.
     $router->get(
         '/admin/coupons/{id:[1-9][0-9]*}/edit',
         [AdminCouponController::class, 'edit']
     );
 
-    // Update coupon.
     $router->post(
         '/admin/coupons/{id:[1-9][0-9]*}/update',
         [AdminCouponController::class, 'update']
     );
 
-    // Activate coupon.
     $router->post(
         '/admin/coupons/{id:[1-9][0-9]*}/activate',
         [AdminCouponController::class, 'activate']
     );
 
-    // Deactivate coupon.
     $router->post(
         '/admin/coupons/{id:[1-9][0-9]*}/deactivate',
         [AdminCouponController::class, 'deactivate']
     );
 
-    // Coupon usage history.
     $router->get(
         '/admin/coupons/{id:[1-9][0-9]*}/usages',
         [AdminCouponController::class, 'usages']
@@ -732,37 +590,31 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Customer address list.
     $router->get(
         '/addresses',
         [AddressController::class, 'index']
     );
 
-    // Display create address form.
     $router->get(
         '/addresses/create',
         [AddressController::class, 'create']
     );
 
-    // Store new address.
     $router->post(
         '/addresses/store',
         [AddressController::class, 'store']
     );
 
-    // Display edit address form.
     $router->get(
         '/addresses/{id:[1-9][0-9]*}/edit',
         [AddressController::class, 'edit']
     );
 
-    // Update owned address.
     $router->post(
         '/addresses/{id:[1-9][0-9]*}/update',
         [AddressController::class, 'update']
     );
 
-    // Delete owned address.
     $router->post(
         '/addresses/{id:[1-9][0-9]*}/delete',
         [AddressController::class, 'delete']
