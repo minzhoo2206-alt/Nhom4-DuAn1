@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Database;
+use App\Core\View;
 use App\Models\User;
 use App\Models\Address;
 use App\Models\Category;
@@ -80,9 +81,7 @@ function check(string $name, bool $condition): void
 
     if ($condition) {
         $passed++;
-
         echo '[PASS] ' . $name . PHP_EOL;
-
         return;
     }
 
@@ -116,7 +115,6 @@ function query(
     array $params = []
 ): PDOStatement {
     $statement = $pdo->prepare($sql);
-
     $statement->execute($params);
 
     return $statement;
@@ -185,7 +183,7 @@ final class TestHttpClient
             CURLOPT_PROXY => '',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP,
             CURLOPT_USERAGENT =>
-            'PhoneStore-HTTP-Security-Test/1.0',
+                'PhoneStore-HTTP-Security-Test/1.0',
         ]);
 
         curl_setopt(
@@ -294,7 +292,7 @@ final class TestHttpClient
         if ($body === false) {
             throw new RuntimeException(
                 'HTTP connection failed: '
-                    . curl_error($this->handle)
+                . curl_error($this->handle)
             );
         }
 
@@ -308,7 +306,7 @@ final class TestHttpClient
             'headers' => $this->headers,
             'body' => (string) $body,
             'location' =>
-            $this->headers['location'][0] ?? null,
+                $this->headers['location'][0] ?? null,
         ];
     }
 
@@ -386,11 +384,11 @@ function expectStatus(
 ): void {
     check(
         $name
-            . ' [expected '
-            . $expected
-            . ', actual '
-            . $response['status']
-            . ']',
+        . ' [expected '
+        . $expected
+        . ', actual '
+        . $response['status']
+        . ']',
         $response['status'] === $expected
     );
 }
@@ -408,7 +406,7 @@ function expectRedirect(
             $statuses,
             true
         )
-            && $response['location'] === $location
+        && $response['location'] === $location
     );
 }
 
@@ -481,6 +479,108 @@ function cartQuantity(
          WHERE c.user_id = ?
          AND ci.variant_id = ?',
         [$userId, $variantId]
+    );
+}
+
+/*
+|--------------------------------------------------------------------------
+| Dashboard Test Helpers
+|--------------------------------------------------------------------------
+*/
+
+function expectNoDashboard(
+    string $name,
+    array $response
+): void {
+    check(
+        $name,
+        !str_contains(
+            $response['body'],
+            'id="admin-dashboard"'
+        )
+        && !str_contains(
+            $response['body'],
+            'id="dashboard-revenue"'
+        )
+    );
+}
+
+function expectDashboardContent(
+    array $response
+): void {
+    $dashboardSections = [
+        'admin-dashboard',
+        'dashboard-title',
+        'dashboard-overview',
+        'dashboard-revenue',
+        'dashboard-order-status',
+        'dashboard-order-chart',
+        'dashboard-recent-orders',
+        'dashboard-inventory',
+        'dashboard-quick-actions',
+    ];
+
+    foreach ($dashboardSections as $sectionId) {
+        check(
+            'Admin dashboard section: ' . $sectionId,
+            str_contains(
+                $response['body'],
+                'id="' . $sectionId . '"'
+            )
+        );
+    }
+
+    $dashboardLinks = [
+        '/admin/products',
+        '/admin/products/create',
+        '/admin/orders',
+        '/admin/inventory',
+    ];
+
+    foreach ($dashboardLinks as $path) {
+        check(
+            'Admin dashboard navigation: ' . $path,
+            str_contains(
+                $response['body'],
+                'href="' . $path . '"'
+            )
+        );
+    }
+
+    $cacheControl = strtolower(
+        implode(
+            ',',
+            $response['headers']['cache-control'] ?? []
+        )
+    );
+
+    check(
+        'Admin dashboard cache-control no-store',
+        str_contains($cacheControl, 'no-store')
+    );
+
+    check(
+        'Admin dashboard cache-control private',
+        str_contains($cacheControl, 'private')
+    );
+
+    check(
+        'Admin dashboard content type is HTML',
+        str_contains(
+            strtolower(
+                $response['headers']['content-type'][0]
+                ?? ''
+            ),
+            'text/html'
+        )
+    );
+
+    check(
+        'Legacy admin placeholder removed',
+        !str_contains(
+            $response['body'],
+            'Admin access granted.'
+        )
     );
 }
 
@@ -657,7 +757,7 @@ try {
 
     date_default_timezone_set(
         $_ENV['APP_TIMEZONE']
-            ?? 'Asia/Ho_Chi_Minh'
+        ?? 'Asia/Ho_Chi_Minh'
     );
 
     $sessionName =
@@ -703,14 +803,14 @@ try {
 
     requireCondition(
         $home['status'] === 200
-            && str_contains(
-                $home['body'],
-                'id="home-hero-title"'
-            )
-            && str_contains(
-                $home['body'],
-                'id="home-latest-products"'
-            ),
+        && str_contains(
+            $home['body'],
+            'id="home-hero-title"'
+        )
+        && str_contains(
+            $home['body'],
+            'id="home-latest-products"'
+        ),
         'Expected local PhoneStore homepage not found.'
     );
 
@@ -732,15 +832,14 @@ try {
         )
     );
 
-
     $response = $guest->get('/test/database');
 
     requireCondition(
         $response['status'] === 200
-            && str_contains(
-                $response['body'],
-                'Database connection successful!'
-            ),
+        && str_contains(
+            $response['body'],
+            'Database connection successful!'
+        ),
         'Local database test route failed.'
     );
 
@@ -806,6 +905,32 @@ try {
 
     section('B. ROUTER AND HTTP METHODS');
 
+    // Dashboard accepts GET only.
+
+    $response = $guest->post('/admin');
+
+    expectStatus(
+        'POST admin dashboard rejected',
+        $response,
+        405
+    );
+
+    check(
+        'Admin dashboard Allow header includes GET',
+        in_array(
+            'GET',
+            array_map(
+                'trim',
+                explode(
+                    ',',
+                    $response['headers']['allow'][0]
+                    ?? ''
+                )
+            ),
+            true
+        )
+    );
+
     expectStatus(
         'Unknown route returns 404',
         $guest->get('/not-found-' . $tag),
@@ -829,7 +954,7 @@ try {
                 explode(
                     ',',
                     $response['headers']['allow'][0]
-                        ?? ''
+                    ?? ''
                 )
             ),
             true
@@ -879,7 +1004,7 @@ try {
     check(
         'Router parameter and query string handled',
         $response['status'] === 200
-            && $response['body']
+        && $response['body']
             === 'Router parameter: 123'
     );
 
@@ -899,7 +1024,7 @@ try {
         'X-Content-Type-Options nosniff',
         strtolower(
             $headers['x-content-type-options'][0]
-                ?? ''
+            ?? ''
         ) === 'nosniff'
     );
 
@@ -907,7 +1032,7 @@ try {
         'X-Frame-Options SAMEORIGIN',
         strtoupper(
             $headers['x-frame-options'][0]
-                ?? ''
+            ?? ''
         ) === 'SAMEORIGIN'
     );
 
@@ -984,11 +1109,20 @@ try {
             '/addresses',
         ] as $path
     ) {
+        $response = $guest->get($path);
+
         expectRedirect(
             'Guest denied access to ' . $path,
-            $guest->get($path),
+            $response,
             '/login'
         );
+
+        if ($path === '/admin') {
+            expectNoDashboard(
+                'Guest cannot read dashboard content',
+                $response
+            );
+        }
     }
 
     /*
@@ -1006,7 +1140,7 @@ try {
     check(
         'CSRF token has 64 hex characters',
         strlen($guestToken) === 64
-            && ctype_xdigit($guestToken)
+        && ctype_xdigit($guestToken)
     );
 
     foreach (
@@ -1197,7 +1331,8 @@ try {
 
     check(
         'Test inventory initialized',
-        (int) $variants->findById($variantId)['stock'] === 10
+        (int) $variants->findById($variantId)['stock']
+            === 10
     );
 
     /*
@@ -1313,19 +1448,18 @@ try {
         [303]
     );
 
-
     $customerHome = $customer->get('/');
 
     requireCondition(
         $customerHome['status'] === 200
-            && str_contains(
-                $customerHome['body'],
-                'id="home-hero-title"'
-            )
-            && str_contains(
-                $customerHome['body'],
-                'id="home-latest-products"'
-            ),
+        && str_contains(
+            $customerHome['body'],
+            'id="home-hero-title"'
+        )
+        && str_contains(
+            $customerHome['body'],
+            'id="home-latest-products"'
+        ),
         'Authenticated homepage failed to render.'
     );
 
@@ -1333,7 +1467,7 @@ try {
 
     requireCondition(
         $authenticatedLogin['status'] === 302
-            && $authenticatedLogin['location'] === '/',
+        && $authenticatedLogin['location'] === '/',
         'Customer login failed.'
     );
 
@@ -1348,10 +1482,9 @@ try {
         'Authenticated homepage displays customer name',
         str_contains(
             $customerHome['body'],
-            \App\Core\View::escape($tag . ' Customer')
+            View::escape($tag . ' Customer')
         )
     );
-
 
     check(
         'Guest cart merged into database',
@@ -1364,7 +1497,8 @@ try {
 
     check(
         'Cart merge does not deduct inventory',
-        (int) $variants->findById($variantId)['stock'] === 10
+        (int) $variants->findById($variantId)['stock']
+            === 10
     );
 
     $afterLoginSession = $customer->sessionId(
@@ -1376,7 +1510,7 @@ try {
     check(
         'Session ID regenerated after login',
         $afterLoginSession !== null
-            && $afterLoginSession !== $beforeLoginSession
+        && $afterLoginSession !== $beforeLoginSession
     );
 
     check(
@@ -1400,9 +1534,9 @@ try {
         [],
         [
             'Cookie: '
-                . $sessionName
-                . '='
-                . $beforeLoginSession,
+            . $sessionName
+            . '='
+            . $beforeLoginSession,
         ]
     );
 
@@ -1428,11 +1562,20 @@ try {
             '/admin/products',
         ] as $path
     ) {
+        $response = $customer->get($path);
+
         expectStatus(
             'Customer denied admin page: ' . $path,
-            $customer->get($path),
+            $response,
             403
         );
+
+        if ($path === '/admin') {
+            expectNoDashboard(
+                'Customer cannot read dashboard content',
+                $response
+            );
+        }
     }
 
     expectRedirect(
@@ -1473,7 +1616,7 @@ try {
 
         check(
             'Invalid quantity preserves cart: '
-                . $quantity,
+            . $quantity,
             cartQuantity(
                 $pdo,
                 $customerId,
@@ -1621,7 +1764,8 @@ try {
 
     check(
         'Owned address updated successfully',
-        $addresses->findById($addressId)['recipient'] === $tag . ' Updated'
+        $addresses->findById($addressId)['recipient']
+            === $tag . ' Updated'
     );
 
     /*
@@ -1689,7 +1833,8 @@ try {
 
     check(
         'Invalid checkout preserves inventory',
-        (int) $variants->findById($variantId)['stock'] === 10
+        (int) $variants->findById($variantId)['stock']
+            === 10
     );
 
     check(
@@ -1750,7 +1895,8 @@ try {
 
     check(
         'HTTP checkout deducted correct stock',
-        (int) $variants->findById($variantId)['stock'] === 8
+        (int) $variants->findById($variantId)['stock']
+            === 8
     );
 
     check(
@@ -1813,7 +1959,8 @@ try {
 
     check(
         'Foreign cancellation preserves inventory',
-        (int) $variants->findById($variantId)['stock'] === 8
+        (int) $variants->findById($variantId)['stock']
+            === 8
     );
 
     expectStatus(
@@ -1829,7 +1976,7 @@ try {
 
     /*
     |--------------------------------------------------------------------------
-    | N. Admin Authorization
+    | N. Admin Authorization and Dashboard
     |--------------------------------------------------------------------------
     */
 
@@ -1856,13 +2003,9 @@ try {
         200
     );
 
-    check(
-        'Admin access marker present',
-        str_contains(
-            $adminHome['body'],
-            'Admin access granted.'
-        )
-    );
+    // DASH.05.02: Validate the new dashboard.
+
+    expectDashboardContent($adminHome);
 
     $adminToken = extractCsrf($adminHome);
 
@@ -1910,11 +2053,11 @@ try {
     check(
         'Authorized admin confirm redirects',
         $response['status'] === 303
-            && is_string($response['location'])
-            && str_starts_with(
-                $response['location'],
-                '/admin/orders'
-            )
+        && is_string($response['location'])
+        && str_starts_with(
+            $response['location'],
+            '/admin/orders'
+        )
     );
 
     check(
@@ -1953,7 +2096,7 @@ try {
         str_contains(
             strtolower(
                 $response['headers']['content-type'][0]
-                    ?? ''
+                ?? ''
             ),
             'application/json'
         )
@@ -1967,16 +2110,16 @@ try {
     check(
         'Malformed IPN rejected with gateway error',
         is_array($ipnBody)
-            && in_array(
-                $ipnBody['RspCode'] ?? '',
-                ['97', '99'],
-                true
-            )
+        && in_array(
+            $ipnBody['RspCode'] ?? '',
+            ['97', '99'],
+            true
+        )
     );
 
     $response = $ipnClient->get(
         '/payment/vnpay/ipn'
-            . '?vnp_TxnRef=1&vnp_TxnRef=2'
+        . '?vnp_TxnRef=1&vnp_TxnRef=2'
     );
 
     $ipnBody = json_decode(
@@ -1987,8 +2130,8 @@ try {
     check(
         'Duplicate IPN parameters rejected',
         $response['status'] === 200
-            && is_array($ipnBody)
-            && ($ipnBody['RspCode'] ?? '') === '99'
+        && is_array($ipnBody)
+        && ($ipnBody['RspCode'] ?? '') === '99'
     );
 
     expectRedirect(
@@ -2130,7 +2273,7 @@ try {
     check(
         'Logout regenerates session ID',
         $logoutSession !== null
-            && $logoutSession !== $authenticatedSession
+        && $logoutSession !== $authenticatedSession
     );
 
     $logoutToken = extractCsrf(
@@ -2150,9 +2293,9 @@ try {
         [],
         [
             'Cookie: '
-                . $sessionName
-                . '='
-                . $authenticatedSession,
+            . $sessionName
+            . '='
+            . $authenticatedSession,
         ]
     );
 
@@ -2171,6 +2314,21 @@ try {
         [303]
     );
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Logout and Dashboard Session Replay
+    |--------------------------------------------------------------------------
+    */
+
+    $adminSessionBeforeLogout = $admin->sessionId(
+        $sessionName
+    );
+
+    check(
+        'Admin authenticated session exists',
+        $adminSessionBeforeLogout !== null
+    );
+
     expectRedirect(
         'Admin logs out',
         $admin->post('/logout', [
@@ -2180,11 +2338,57 @@ try {
         [303]
     );
 
+    $loggedOutDashboard = $admin->get('/admin');
+
     expectRedirect(
         'Logged-out admin loses dashboard access',
-        $admin->get('/admin'),
+        $loggedOutDashboard,
         '/login'
     );
+
+    expectNoDashboard(
+        'Logged-out admin cannot read dashboard content',
+        $loggedOutDashboard
+    );
+
+    $adminSessionAfterLogout = $admin->sessionId(
+        $sessionName
+    );
+
+    check(
+        'Admin session regenerated after logout',
+        $adminSessionBeforeLogout !== null
+        && $adminSessionAfterLogout !== null
+        && $adminSessionAfterLogout
+            !== $adminSessionBeforeLogout
+    );
+
+    if ($adminSessionBeforeLogout !== null) {
+        $adminReplayClient = client();
+
+        $adminReplayResponse = $adminReplayClient->request(
+            'GET',
+            '/admin',
+            [],
+            [
+                'Cookie: '
+                . $sessionName
+                . '='
+                . $adminSessionBeforeLogout,
+            ]
+        );
+
+        expectRedirect(
+            'Old admin session cannot access dashboard',
+            $adminReplayResponse,
+            '/login'
+        );
+
+        expectNoDashboard(
+            'Replayed admin session cannot read dashboard',
+            $adminReplayResponse
+        );
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -2216,13 +2420,15 @@ try {
 
     check(
         'Final fixture stock is correct',
-        (int) $variants->findById($variantId)['stock'] === 8
+        (int) $variants->findById($variantId)['stock']
+            === 8
     );
 
     check(
         'No database transaction left open',
         !$pdo->inTransaction()
     );
+
 } catch (Throwable $exception) {
     $fatal = true;
 
@@ -2241,6 +2447,7 @@ try {
         echo $exception->getMessage()
             . PHP_EOL;
     }
+
 } finally {
     section('CLEANUP');
 
@@ -2259,6 +2466,7 @@ try {
         }
 
         $cleanupPassed = true;
+
     } catch (Throwable $exception) {
         $fatal = true;
 
