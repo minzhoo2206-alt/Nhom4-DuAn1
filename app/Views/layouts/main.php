@@ -10,7 +10,7 @@ use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
-| Layout Configuration
+| 01. Layout Configuration
 |--------------------------------------------------------------------------
 */
 
@@ -28,7 +28,7 @@ if (!is_string($layoutAppName) || trim($layoutAppName) === '') {
 
 /*
 |--------------------------------------------------------------------------
-| Authentication
+| 02. Authentication
 |--------------------------------------------------------------------------
 */
 
@@ -46,7 +46,7 @@ $layoutIsCustomer = $layoutUser !== null
 
 /*
 |--------------------------------------------------------------------------
-| Current Route
+| 03. Current Route
 |--------------------------------------------------------------------------
 */
 
@@ -66,20 +66,18 @@ $layoutPath = $layoutPath === ''
 $layoutIsActive = static function (
     string $path
 ) use ($layoutPath): bool {
+
     if ($path === '/') {
         return $layoutPath === '/';
     }
 
     return $layoutPath === $path
-        || str_starts_with(
-            $layoutPath,
-            $path . '/'
-        );
+        || str_starts_with($layoutPath, $path . '/');
 };
 
 /*
 |--------------------------------------------------------------------------
-| Search Keyword
+| 04. Search Keyword
 |--------------------------------------------------------------------------
 */
 
@@ -98,7 +96,7 @@ $layoutKeyword = mb_substr(
 
 /*
 |--------------------------------------------------------------------------
-| Navigation
+| 05. Navigation
 |--------------------------------------------------------------------------
 */
 
@@ -141,12 +139,8 @@ if ($layoutIsAdmin) {
 
 /*
 |--------------------------------------------------------------------------
-| Flash Messages
+| 06. Flash Messages
 |--------------------------------------------------------------------------
-|
-| Prefer messages supplied by the controller.
-| Read session flash only when the controller has not supplied a message.
-|
 */
 
 $layoutMessages = [];
@@ -173,15 +167,14 @@ $layoutFlashTypes = [
 ];
 
 foreach ($layoutFlashTypes as $layoutType => $layoutFlash) {
+
     $layoutMessage = $layoutFlash['value'];
 
     if (
         $layoutMessage === null
         && Session::isStarted()
     ) {
-        $layoutMessage = Session::getFlash(
-            $layoutType
-        );
+        $layoutMessage = Session::getFlash($layoutType);
     }
 
     if (
@@ -201,15 +194,12 @@ foreach ($layoutFlashTypes as $layoutType => $layoutFlash) {
 
 /*
 |--------------------------------------------------------------------------
-| SVG Icons
+| 07. SVG Icons
 |--------------------------------------------------------------------------
-|
-| All SVG paths are predefined.
-| Never insert user-supplied SVG markup.
-|
 */
 
 $layoutIcons = [
+
     'phone' => '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/>',
 
     'search' => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
@@ -239,6 +229,7 @@ $layoutIcon = static function (
     string $name,
     string $class = 'h-5 w-5'
 ) use ($layoutIcons): string {
+
     if (!isset($layoutIcons[$name])) {
         return '';
     }
@@ -263,6 +254,7 @@ $layoutIcon = static function (
 <html lang="vi">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta
@@ -282,28 +274,73 @@ $layoutIcon = static function (
         [hidden] {
             display: none !important;
         }
+
+        #layout-mobile-menu {
+            max-height: 65vh;
+            max-height: max(
+                0px,
+                min(65dvh, calc(100dvh - 130px))
+            );
+        }
+
+        #layout-back-to-top {
+            bottom: 0.75rem;
+            bottom: max(
+                0.75rem,
+                env(safe-area-inset-bottom)
+            );
+        }
+
+        @media (min-width: 640px) {
+            #layout-back-to-top {
+                bottom: max(
+                    1.25rem,
+                    env(safe-area-inset-bottom)
+                );
+            }
+        }
+
+        @media (max-width: 1023px) and (max-height: 420px) {
+            #layout-header {
+                position: relative;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #layout-header *,
+            #layout-back-to-top {
+                transition: none !important;
+            }
+        }
     </style>
+
 </head>
 
-<body class="flex min-h-screen flex-col bg-slate-100 text-slate-900 antialiased">
+<body class="flex min-h-screen min-w-0 flex-col bg-slate-100 text-slate-900 antialiased">
 
     <!-- Accessibility: Skip navigation -->
+
     <a
         href="#main-content"
-        class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">
+        class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:p-4 focus:shadow-lg">
+
         Chuyển đến nội dung chính
+
     </a>
 
     <!-- Top bar -->
+
     <div class="bg-blue-800 text-white">
 
-        <div class="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-xs sm:text-sm">
+        <div class="mx-auto flex max-w-7xl items-center justify-center gap-2 px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm">
 
             <?= $layoutIcon('phone', 'h-4 w-4 shrink-0') ?>
 
-            <span>
+            <span class="min-w-0 [overflow-wrap:anywhere]">
+
                 Chào mừng bạn đến với
                 <?= View::escape($layoutAppName) ?>
+
             </span>
 
         </div>
@@ -311,25 +348,29 @@ $layoutIcon = static function (
     </div>
 
     <!-- Header -->
-    <header class="sticky top-0 z-40 shadow-sm">
+
+    <header
+        id="layout-header"
+        class="sticky top-0 z-40 shadow-sm">
 
         <div class="bg-blue-600 text-white">
 
-            <div class="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:px-8">
+            <div class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:px-8">
 
                 <!-- Logo -->
+
                 <a
                     href="/"
-                    class="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-white"
+                    class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-white lg:max-w-60"
                     aria-label="Về trang chủ">
 
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 sm:h-11 sm:w-11">
 
-                        <?= $layoutIcon('phone', 'h-7 w-7') ?>
+                        <?= $layoutIcon('phone', 'h-6 w-6 sm:h-7 sm:w-7') ?>
 
                     </span>
 
-                    <span class="truncate text-xl font-bold tracking-tight sm:text-2xl">
+                    <span class="min-w-0 truncate text-base font-bold tracking-tight sm:text-xl xl:text-2xl">
 
                         <?= View::escape($layoutAppName) ?>
 
@@ -338,6 +379,7 @@ $layoutIcon = static function (
                 </a>
 
                 <!-- Search -->
+
                 <form
                     action="/products"
                     method="GET"
@@ -347,10 +389,12 @@ $layoutIcon = static function (
                     <label
                         for="layout-search"
                         class="sr-only">
+
                         Tìm kiếm điện thoại
+
                     </label>
 
-                    <div class="flex overflow-hidden rounded-xl bg-white text-slate-900 shadow-sm focus-within:ring-2 focus-within:ring-blue-200">
+                    <div class="flex min-w-0 overflow-hidden rounded-xl bg-white text-slate-900 shadow-sm focus-within:ring-2 focus-within:ring-blue-200">
 
                         <input
                             type="search"
@@ -359,12 +403,12 @@ $layoutIcon = static function (
                             value="<?= View::escape($layoutKeyword) ?>"
                             placeholder="Bạn muốn tìm điện thoại gì?"
                             maxlength="200"
-                            class="min-w-0 flex-1 px-4 py-3 text-sm outline-none">
+                            class="min-h-11 w-full min-w-0 flex-1 px-3 py-2.5 text-base outline-none sm:px-4 sm:text-sm">
 
                         <button
                             type="submit"
                             aria-label="Tìm kiếm"
-                            class="flex shrink-0 items-center justify-center px-4 text-blue-600 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">
+                            class="flex min-h-11 min-w-11 shrink-0 items-center justify-center px-3 text-blue-600 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 sm:px-4">
 
                             <?= $layoutIcon('search') ?>
 
@@ -375,14 +419,15 @@ $layoutIcon = static function (
                 </form>
 
                 <!-- Header actions -->
-                <div class="flex items-center gap-2 sm:gap-3">
+
+                <div class="flex shrink-0 items-center gap-1 sm:gap-3">
 
                     <?php if ($layoutIsGuest): ?>
 
                         <a
                             href="/login"
                             aria-label="Đăng nhập"
-                            class="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-blue-700 sm:flex">
+                            class="hidden min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-blue-700 sm:flex">
 
                             <?= $layoutIcon('user') ?>
 
@@ -405,12 +450,14 @@ $layoutIcon = static function (
                         <a
                             href="/cart"
                             aria-label="Giỏ hàng"
-                            class="flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2.5 text-sm font-semibold transition hover:bg-blue-800">
+                            class="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-700 px-2.5 text-sm font-semibold transition hover:bg-blue-800 sm:px-3">
 
-                            <?= $layoutIcon('cart', 'h-6 w-6') ?>
+                            <?= $layoutIcon('cart', 'h-6 w-6 shrink-0') ?>
 
-                            <span class="hidden sm:inline">
+                            <span class="hidden whitespace-nowrap sm:inline">
+
                                 Giỏ hàng
+
                             </span>
 
                         </a>
@@ -421,22 +468,37 @@ $layoutIcon = static function (
 
                         <a
                             href="/admin"
-                            class="hidden rounded-lg bg-blue-700 px-3 py-2.5 text-sm font-semibold hover:bg-blue-800 sm:block">
+                            class="hidden min-h-11 items-center rounded-lg bg-blue-700 px-3 text-sm font-semibold hover:bg-blue-800 sm:flex">
+
                             Quản trị
+
                         </a>
 
                     <?php endif; ?>
 
                     <!-- Mobile menu toggle -->
+
                     <button
                         type="button"
                         id="layout-menu-toggle"
                         aria-controls="layout-mobile-menu"
                         aria-expanded="false"
                         aria-label="Mở menu"
-                        class="rounded-lg p-2 hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-white lg:hidden">
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-white lg:hidden">
 
-                        <?= $layoutIcon('menu', 'h-7 w-7') ?>
+                        <span id="layout-menu-open-icon">
+
+                            <?= $layoutIcon('menu', 'h-7 w-7') ?>
+
+                        </span>
+
+                        <span
+                            id="layout-menu-close-icon"
+                            hidden>
+
+                            <?= $layoutIcon('close', 'h-7 w-7') ?>
+
+                        </span>
 
                     </button>
 
@@ -447,13 +509,14 @@ $layoutIcon = static function (
         </div>
 
         <!-- Desktop navigation -->
+
         <nav
             aria-label="Điều hướng chính"
             class="hidden border-b border-slate-200 bg-white lg:block">
 
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 xl:px-8">
 
-                <div class="flex flex-wrap items-center gap-1">
+                <div class="flex min-w-0 flex-wrap items-center gap-1">
 
                     <?php foreach ($layoutNavigation as $layoutLink): ?>
 
@@ -466,9 +529,9 @@ $layoutIcon = static function (
                         <a
                             href="<?= View::escape($layoutLink['url']) ?>"
                             <?= $layoutActive ? 'aria-current="page"' : '' ?>
-                            class="border-b-2 px-4 py-4 text-sm font-semibold transition <?= $layoutActive
-                                                                                                ? 'border-blue-600 text-blue-600'
-                                                                                                : 'border-transparent text-slate-600 hover:border-blue-300 hover:text-blue-600' ?>">
+                            class="border-b-2 px-3 py-4 text-sm font-semibold transition xl:px-4 <?= $layoutActive
+                                ? 'border-blue-600 text-blue-600'
+                                : 'border-transparent text-slate-600 hover:border-blue-300 hover:text-blue-600' ?>">
 
                             <?= View::escape($layoutLink['label']) ?>
 
@@ -479,14 +542,17 @@ $layoutIcon = static function (
                 </div>
 
                 <!-- Desktop authentication actions -->
+
                 <div class="flex shrink-0 items-center gap-3">
 
                     <?php if ($layoutIsGuest): ?>
 
                         <a
                             href="/register"
-                            class="rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50">
+                            class="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-600 transition hover:bg-blue-50">
+
                             Đăng ký
+
                         </a>
 
                     <?php else: ?>
@@ -499,7 +565,7 @@ $layoutIcon = static function (
 
                             <button
                                 type="submit"
-                                class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600">
+                                class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600">
 
                                 <?= $layoutIcon('logout') ?>
 
@@ -518,10 +584,11 @@ $layoutIcon = static function (
         </nav>
 
         <!-- Mobile navigation -->
+
         <nav
             id="layout-mobile-menu"
             aria-label="Điều hướng điện thoại"
-            class="max-h-[65vh] overflow-y-auto border-b border-slate-200 bg-white p-4 lg:hidden"
+            class="overflow-y-auto overscroll-contain border-b border-slate-200 bg-white p-3 sm:p-4 lg:hidden"
             hidden>
 
             <?php if (!$layoutIsGuest): ?>
@@ -537,7 +604,9 @@ $layoutIcon = static function (
                     <div class="min-w-0">
 
                         <p class="text-xs text-slate-500">
+
                             Xin chào
+
                         </p>
 
                         <p class="truncate font-semibold">
@@ -565,9 +634,9 @@ $layoutIcon = static function (
                     <a
                         href="<?= View::escape($layoutLink['url']) ?>"
                         <?= $layoutActive ? 'aria-current="page"' : '' ?>
-                        class="block rounded-lg px-4 py-3 text-sm font-medium <?= $layoutActive
-                                                                                    ? 'bg-blue-50 text-blue-700'
-                                                                                    : 'text-slate-700 hover:bg-slate-100' ?>">
+                        class="flex min-h-11 items-center rounded-lg px-4 py-3 text-sm font-medium <?= $layoutActive
+                            ? 'bg-blue-50 text-blue-700'
+                            : 'text-slate-700 hover:bg-slate-100' ?>">
 
                         <?= View::escape($layoutLink['label']) ?>
 
@@ -581,18 +650,22 @@ $layoutIcon = static function (
 
                 <?php if ($layoutIsGuest): ?>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-2 sm:gap-3">
 
                         <a
                             href="/login"
-                            class="rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700">
+                            class="flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-2 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700">
+
                             Đăng nhập
+
                         </a>
 
                         <a
                             href="/register"
-                            class="rounded-lg border border-blue-200 px-4 py-3 text-center text-sm font-semibold text-blue-600 hover:bg-blue-50">
+                            class="flex min-h-11 items-center justify-center rounded-lg border border-blue-200 px-2 py-3 text-center text-sm font-semibold text-blue-600 hover:bg-blue-50">
+
                             Đăng ký
+
                         </a>
 
                     </div>
@@ -607,7 +680,7 @@ $layoutIcon = static function (
 
                         <button
                             type="submit"
-                            class="flex w-full items-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-100">
+                            class="flex min-h-11 w-full items-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-100">
 
                             <?= $layoutIcon('logout') ?>
 
@@ -626,22 +699,24 @@ $layoutIcon = static function (
     </header>
 
     <!-- Main content -->
+
     <main
         id="main-content"
         tabindex="-1"
-        class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        class="mx-auto w-full min-w-0 max-w-7xl flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
 
         <!-- Flash messages -->
+
         <?php if ($layoutMessages !== []): ?>
 
-            <div class="mb-6 space-y-3">
+            <div class="mb-4 space-y-3 sm:mb-6">
 
                 <?php foreach ($layoutMessages as $layoutNotice): ?>
 
                     <div
                         role="<?= View::escape($layoutNotice['role']) ?>"
                         data-layout-flash
-                        class="flex items-start gap-3 rounded-xl border p-4 <?= View::escape($layoutNotice['class']) ?>">
+                        class="flex min-w-0 items-start gap-2 rounded-xl border p-3 sm:gap-3 sm:p-4 <?= View::escape($layoutNotice['class']) ?>">
 
                         <span class="mt-0.5 shrink-0">
 
@@ -661,7 +736,7 @@ $layoutIcon = static function (
 
                             </p>
 
-                            <p class="mt-1 break-words text-sm">
+                            <p class="mt-1 text-sm [overflow-wrap:anywhere]">
 
                                 <?= View::escape($layoutNotice['message']) ?>
 
@@ -673,7 +748,7 @@ $layoutIcon = static function (
                             type="button"
                             data-layout-dismiss
                             aria-label="Đóng thông báo"
-                            class="shrink-0 rounded-md p-1 hover:bg-black/5">
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-current">
 
                             <?= $layoutIcon('close') ?>
 
@@ -687,35 +762,39 @@ $layoutIcon = static function (
 
         <?php endif; ?>
 
-        <!--
-            Trusted HTML generated by View::render().
-            Individual views must escape untrusted data.
-        -->
+        <!-- Trusted HTML generated by View::render() -->
+
         <?= $content ?? '' ?>
 
     </main>
 
     <!-- Footer -->
+
     <footer class="border-t border-slate-800 bg-slate-900 text-slate-300">
 
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl px-3 py-8 sm:px-6 sm:py-10 lg:px-8">
 
-            <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
 
                 <!-- Brand -->
-                <section>
+
+                <section class="min-w-0">
 
                     <a
                         href="/"
-                        class="inline-flex items-center gap-2 text-xl font-bold text-white">
+                        class="flex min-w-0 items-center gap-2 text-xl font-bold text-white">
 
-                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600">
 
                             <?= $layoutIcon('phone', 'h-6 w-6') ?>
 
                         </span>
 
-                        <?= View::escape($layoutAppName) ?>
+                        <span class="min-w-0 [overflow-wrap:anywhere]">
+
+                            <?= View::escape($layoutAppName) ?>
+
+                        </span>
 
                     </a>
 
@@ -729,32 +808,41 @@ $layoutIcon = static function (
                 </section>
 
                 <!-- Shopping -->
-                <section>
+
+                <section class="min-w-0">
 
                     <h2 class="mb-4 font-semibold text-white">
+
                         Mua sắm
+
                     </h2>
 
-                    <div class="space-y-3 text-sm">
+                    <div class="space-y-1 text-sm">
 
                         <a
                             href="/"
-                            class="block hover:text-white">
+                            class="flex min-h-11 items-center hover:text-white">
+
                             Trang chủ
+
                         </a>
 
                         <a
                             href="/products"
-                            class="block hover:text-white">
+                            class="flex min-h-11 items-center hover:text-white">
+
                             Danh sách điện thoại
+
                         </a>
 
                         <?php if ($layoutIsGuest || $layoutIsCustomer): ?>
 
                             <a
                                 href="/cart"
-                                class="block hover:text-white">
+                                class="flex min-h-11 items-center hover:text-white">
+
                                 Giỏ hàng
+
                             </a>
 
                         <?php endif; ?>
@@ -764,48 +852,61 @@ $layoutIcon = static function (
                 </section>
 
                 <!-- Account -->
-                <section>
+
+                <section class="min-w-0">
 
                     <h2 class="mb-4 font-semibold text-white">
+
                         Tài khoản
+
                     </h2>
 
-                    <div class="space-y-3 text-sm">
+                    <div class="space-y-1 text-sm">
 
                         <?php if ($layoutIsGuest): ?>
 
                             <a
                                 href="/login"
-                                class="block hover:text-white">
+                                class="flex min-h-11 items-center hover:text-white">
+
                                 Đăng nhập
+
                             </a>
 
                             <a
                                 href="/register"
-                                class="block hover:text-white">
+                                class="flex min-h-11 items-center hover:text-white">
+
                                 Đăng ký
+
                             </a>
 
                         <?php elseif ($layoutIsCustomer): ?>
 
                             <a
                                 href="/orders"
-                                class="block hover:text-white">
+                                class="flex min-h-11 items-center hover:text-white">
+
                                 Đơn hàng của tôi
+
                             </a>
 
                             <a
                                 href="/addresses"
-                                class="block hover:text-white">
+                                class="flex min-h-11 items-center hover:text-white">
+
                                 Địa chỉ nhận hàng
+
                             </a>
 
                         <?php elseif ($layoutIsAdmin): ?>
 
                             <a
                                 href="/admin"
-                                class="block hover:text-white">
+                                class="flex min-h-11 items-center hover:text-white">
+
                                 Trang quản trị
+
                             </a>
 
                         <?php endif; ?>
@@ -815,30 +916,42 @@ $layoutIcon = static function (
                 </section>
 
                 <!-- Payment information -->
-                <section>
+
+                <section class="min-w-0">
 
                     <h2 class="mb-4 font-semibold text-white">
+
                         Phương thức thanh toán
+
                     </h2>
 
                     <div class="flex flex-wrap gap-2">
 
                         <span class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-semibold text-white">
+
                             COD
+
                         </span>
 
                         <span class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-semibold text-white">
+
                             VNPay Sandbox
+
                         </span>
 
                     </div>
 
                     <div class="mt-4 flex items-start gap-2 text-sm text-slate-400">
 
-                        <?= $layoutIcon('shield', 'h-5 w-5 shrink-0 text-blue-400') ?>
+                        <?= $layoutIcon(
+                            'shield',
+                            'h-5 w-5 shrink-0 text-blue-400'
+                        ) ?>
 
-                        <span>
+                        <span class="min-w-0">
+
                             Biểu mẫu được bảo vệ bằng CSRF Token.
+
                         </span>
 
                     </div>
@@ -848,9 +961,10 @@ $layoutIcon = static function (
             </div>
 
             <!-- Copyright -->
+
             <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-700 pt-6 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
 
-                <p>
+                <p class="min-w-0 [overflow-wrap:anywhere]">
 
                     &copy; <?= date('Y') ?>
                     <?= View::escape($layoutAppName) ?>.
@@ -860,7 +974,9 @@ $layoutIcon = static function (
                 </p>
 
                 <p>
+
                     Website bán điện thoại
+
                 </p>
 
             </div>
@@ -870,11 +986,12 @@ $layoutIcon = static function (
     </footer>
 
     <!-- Back to top -->
+
     <button
         type="button"
         id="layout-back-to-top"
         aria-label="Quay về đầu trang"
-        class="fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        class="fixed right-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:right-5"
         hidden>
 
         <?= $layoutIcon('arrow-up') ?>
@@ -882,8 +999,10 @@ $layoutIcon = static function (
     </button>
 
     <!-- Layout interactions -->
+
     <script>
         (() => {
+
             'use strict';
 
             const menuToggle = document.getElementById(
@@ -894,8 +1013,20 @@ $layoutIcon = static function (
                 'layout-mobile-menu'
             );
 
+            const menuOpenIcon = document.getElementById(
+                'layout-menu-open-icon'
+            );
+
+            const menuCloseIcon = document.getElementById(
+                'layout-menu-close-icon'
+            );
+
             const backToTop = document.getElementById(
                 'layout-back-to-top'
+            );
+
+            const mainContent = document.getElementById(
+                'main-content'
             );
 
             const desktopMedia = window.matchMedia(
@@ -904,110 +1035,187 @@ $layoutIcon = static function (
 
             /*
             |--------------------------------------------------------------------------
-            | Mobile menu
+            | 01. Mobile menu
             |--------------------------------------------------------------------------
             */
 
-            const setMenu = (open) => {
-                mobileMenu.hidden = !open;
+            if (menuToggle && mobileMenu) {
 
-                menuToggle.setAttribute(
-                    'aria-expanded',
-                    String(open)
-                );
+                const setMenu = (open) => {
 
-                menuToggle.setAttribute(
-                    'aria-label',
-                    open ? 'Đóng menu' : 'Mở menu'
-                );
-            };
+                    const isOpen = open && !desktopMedia.matches;
 
-            menuToggle.addEventListener('click', () => {
-                setMenu(mobileMenu.hidden);
-            });
+                    mobileMenu.hidden = !isOpen;
 
-            document.addEventListener('keydown', (event) => {
-                if (
-                    event.key === 'Escape' &&
-                    !mobileMenu.hidden
-                ) {
-                    setMenu(false);
-                    menuToggle.focus();
-                }
-            });
+                    menuToggle.setAttribute(
+                        'aria-expanded',
+                        String(isOpen)
+                    );
 
-            document.addEventListener('click', (event) => {
-                if (
-                    !mobileMenu.hidden &&
-                    !mobileMenu.contains(event.target) &&
-                    !menuToggle.contains(event.target)
-                ) {
-                    setMenu(false);
-                }
-            });
+                    menuToggle.setAttribute(
+                        'aria-label',
+                        isOpen ? 'Đóng menu' : 'Mở menu'
+                    );
 
-            mobileMenu.querySelectorAll('a').forEach((link) => {
-                link.addEventListener('click', () => {
-                    setMenu(false);
+                    if (menuOpenIcon) {
+                        menuOpenIcon.hidden = isOpen;
+                    }
+
+                    if (menuCloseIcon) {
+                        menuCloseIcon.hidden = !isOpen;
+                    }
+                };
+
+                menuToggle.addEventListener('click', () => {
+
+                    setMenu(mobileMenu.hidden);
+
                 });
-            });
 
-            desktopMedia.addEventListener('change', (event) => {
-                if (event.matches) {
-                    setMenu(false);
-                }
-            });
+                document.addEventListener('keydown', (event) => {
+
+                    if (
+                        event.key === 'Escape'
+                        && !mobileMenu.hidden
+                    ) {
+
+                        event.preventDefault();
+
+                        setMenu(false);
+
+                        menuToggle.focus();
+                    }
+                });
+
+                document.addEventListener('click', (event) => {
+
+                    if (
+                        !mobileMenu.hidden
+                        && !mobileMenu.contains(event.target)
+                        && !menuToggle.contains(event.target)
+                    ) {
+
+                        const focusInsideMenu = mobileMenu.contains(
+                            document.activeElement
+                        );
+
+                        setMenu(false);
+
+                        if (focusInsideMenu) {
+                            menuToggle.focus();
+                        }
+                    }
+                });
+
+                mobileMenu.querySelectorAll('a').forEach((link) => {
+
+                    link.addEventListener('click', () => {
+
+                        setMenu(false);
+
+                    });
+                });
+
+                desktopMedia.addEventListener('change', (event) => {
+
+                    if (event.matches) {
+
+                        const focusInsideMenu = mobileMenu.contains(
+                            document.activeElement
+                        );
+
+                        setMenu(false);
+
+                        if (
+                            mainContent
+                            && (
+                                focusInsideMenu
+                                || document.activeElement === menuToggle
+                            )
+                        ) {
+                            mainContent.focus({
+                                preventScroll: true
+                            });
+                        }
+                    }
+                });
+
+                setMenu(false);
+            }
 
             /*
             |--------------------------------------------------------------------------
-            | Dismiss flash messages
+            | 02. Dismiss flash messages
             |--------------------------------------------------------------------------
             */
 
             document.querySelectorAll(
                 '[data-layout-dismiss]'
             ).forEach((button) => {
+
                 button.addEventListener('click', () => {
+
                     const message = button.closest(
                         '[data-layout-flash]'
                     );
 
                     if (message) {
+
                         message.remove();
+
+                        if (mainContent) {
+                            mainContent.focus({
+                                preventScroll: true
+                            });
+                        }
                     }
                 });
             });
 
             /*
             |--------------------------------------------------------------------------
-            | Back to top
+            | 03. Back to top
             |--------------------------------------------------------------------------
             */
 
-            const updateBackToTop = () => {
-                backToTop.hidden = window.scrollY < 400;
-            };
+            if (backToTop) {
 
-            window.addEventListener(
-                'scroll',
-                updateBackToTop, {
-                    passive: true
-                }
-            );
+                const updateBackToTop = () => {
 
-            backToTop.addEventListener('click', () => {
-                const reducedMotion = window.matchMedia(
-                    '(prefers-reduced-motion: reduce)'
-                ).matches;
+                    backToTop.hidden = window.scrollY < 400;
 
-                window.scrollTo({
-                    top: 0,
-                    behavior: reducedMotion ?
-                        'auto' : 'smooth'
+                };
+
+                window.addEventListener(
+                    'scroll',
+                    updateBackToTop,
+                    {
+                        passive: true
+                    }
+                );
+
+                backToTop.addEventListener('click', () => {
+
+                    const reducedMotion = window.matchMedia(
+                        '(prefers-reduced-motion: reduce)'
+                    ).matches;
+
+                    if (mainContent) {
+                        mainContent.focus({
+                            preventScroll: true
+                        });
+                    }
+
+                    window.scrollTo({
+                        top: 0,
+                        behavior: reducedMotion
+                            ? 'auto'
+                            : 'smooth'
+                    });
                 });
-            });
 
-            updateBackToTop();
+                updateBackToTop();
+            }
 
         })();
     </script>
