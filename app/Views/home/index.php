@@ -6,7 +6,7 @@ use App\Core\View;
 
 /*
 |--------------------------------------------------------------------------
-| Normalize view data
+| 01. Normalize view data
 |--------------------------------------------------------------------------
 */
 
@@ -22,7 +22,7 @@ $homeCatalogUrl = '/products';
 
 /*
 |--------------------------------------------------------------------------
-| Format product price
+| 02. Format product price
 |--------------------------------------------------------------------------
 */
 
@@ -39,7 +39,7 @@ $homeFormatPrice = static function (
 
 /*
 |--------------------------------------------------------------------------
-| Build catalog filter URL
+| 03. Build catalog filter URL
 |--------------------------------------------------------------------------
 */
 
@@ -57,7 +57,7 @@ $homeFilterUrl = static function (
 
 /*
 |--------------------------------------------------------------------------
-| Validate product image path
+| 04. Validate product image path
 |--------------------------------------------------------------------------
 */
 
@@ -79,7 +79,7 @@ $homeImageUrl = static function (
 
 /*
 |--------------------------------------------------------------------------
-| Store features
+| 05. Store features
 |--------------------------------------------------------------------------
 */
 
@@ -103,20 +103,24 @@ $homeFeatures = [
 
 ?>
 
-<div class="mx-auto w-full max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:space-y-14 lg:px-8 lg:py-8">
+<div class="w-full min-w-0 space-y-7 sm:space-y-10 lg:space-y-14">
 
-    <!-- Hero Banner -->
+    <!-- ==================================================
+         HERO BANNER
+    =================================================== -->
+
     <section
         aria-labelledby="home-hero-title"
-        class="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-slate-950 via-blue-950 to-blue-800"
+        class="relative isolate overflow-hidden rounded-2xl bg-linear-to-br from-slate-950 via-blue-950 to-blue-800 sm:rounded-3xl"
     >
 
-        <div class="grid items-center gap-8 px-6 py-12 sm:px-10 lg:grid-cols-2 lg:px-14 lg:py-16">
+        <div class="grid min-w-0 items-center gap-5 px-4 py-7 sm:gap-8 sm:px-8 sm:py-10 lg:grid-cols-2 lg:px-12 lg:py-14 xl:px-14 xl:py-16">
 
             <!-- Hero content -->
-            <div class="relative z-10">
 
-                <span class="inline-flex rounded-full border border-blue-400/30 bg-blue-400/10 px-4 py-2 text-xs font-semibold tracking-wide text-blue-200">
+            <div class="relative z-10 min-w-0">
+
+                <span class="inline-flex max-w-full rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-2 text-[10px] font-semibold tracking-wide text-blue-200 sm:px-4 sm:text-xs">
 
                     KHÁM PHÁ CÔNG NGHỆ
 
@@ -124,35 +128,39 @@ $homeFeatures = [
 
                 <h1
                     id="home-hero-title"
-                    class="mt-6 text-4xl leading-tight font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
+                    class="mt-4 text-3xl leading-tight font-extrabold tracking-tight text-white [overflow-wrap:anywhere] sm:mt-6 sm:text-5xl lg:text-5xl xl:text-6xl"
                 >
 
                     Công nghệ
 
                     <span class="block text-blue-300">
+
                         trong tầm tay
+
                     </span>
 
                 </h1>
 
-                <p class="mt-5 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
+                <p class="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 sm:mt-5 sm:text-base lg:text-lg">
 
                     Khám phá các dòng điện thoại với nhiều thương hiệu,
                     cấu hình và mức giá phù hợp với nhu cầu của bạn.
 
                 </p>
 
-                <div class="mt-8 flex flex-wrap gap-3">
+                <!-- Hero actions -->
+
+                <div class="mt-6 grid grid-cols-1 gap-3 min-[480px]:flex min-[480px]:flex-wrap sm:mt-8">
 
                     <a
                         href="<?= View::escape($homeCatalogUrl) ?>"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+                        class="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-6"
                     >
 
                         Khám phá ngay
 
                         <svg
-                            class="h-5 w-5"
+                            class="h-5 w-5 shrink-0"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -166,7 +174,7 @@ $homeFeatures = [
 
                     <a
                         href="#home-latest-products"
-                        class="inline-flex items-center justify-center rounded-xl border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                        class="inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border border-white/30 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-6"
                     >
 
                         Sản phẩm mới
@@ -175,7 +183,7 @@ $homeFeatures = [
 
                 </div>
 
-                <p class="mt-6 text-sm text-blue-200">
+                <p class="mt-5 text-xs text-blue-200 sm:mt-6 sm:text-sm">
 
                     <?= number_format($homeTotal, 0, ',', '.') ?>
                     sản phẩm trong danh mục
@@ -185,13 +193,15 @@ $homeFeatures = [
             </div>
 
             <!-- Hero smartphone SVG -->
-            <div class="relative mx-auto w-full max-w-sm lg:max-w-md">
+
+            <div class="relative mx-auto w-full min-w-0 max-w-56 sm:max-w-xs lg:max-w-md">
 
                 <svg
                     viewBox="0 0 440 340"
-                    class="h-auto w-full"
+                    class="block h-auto w-full"
                     xmlns="http://www.w3.org/2000/svg"
                     aria-hidden="true"
+                    focusable="false"
                 >
 
                     <defs>
@@ -239,6 +249,7 @@ $homeFeatures = [
                     />
 
                     <!-- Rear phone -->
+
                     <g transform="rotate(15 285 165)">
 
                         <rect
@@ -281,6 +292,7 @@ $homeFeatures = [
                     </g>
 
                     <!-- Front phone -->
+
                     <g transform="rotate(-12 160 170)">
 
                         <rect
@@ -344,17 +356,20 @@ $homeFeatures = [
 
     </section>
 
-    <!-- Store features -->
+    <!-- ==================================================
+         STORE FEATURES
+    =================================================== -->
+
     <section
         aria-label="Tiện ích mua sắm"
-        class="grid gap-4 sm:grid-cols-3"
+        class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3 lg:gap-4"
     >
 
         <?php foreach ($homeFeatures as $homeFeature): ?>
 
-            <article class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <article class="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:rounded-2xl sm:p-4 md:items-start xl:items-center xl:gap-4 xl:p-5">
 
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 xl:h-12 xl:w-12">
 
                     <svg
                         class="h-6 w-6"
@@ -371,15 +386,15 @@ $homeFeatures = [
 
                 </span>
 
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
 
-                    <h2 class="font-semibold text-slate-900">
+                    <h2 class="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere] lg:text-base">
 
                         <?= View::escape($homeFeature['title']) ?>
 
                     </h2>
 
-                    <p class="mt-1 text-sm text-slate-500">
+                    <p class="mt-1 text-xs leading-relaxed text-slate-500 [overflow-wrap:anywhere] lg:text-sm">
 
                         <?= View::escape($homeFeature['description']) ?>
 
@@ -393,19 +408,27 @@ $homeFeatures = [
 
     </section>
 
-    <!-- Product categories -->
+    <!-- ==================================================
+         PRODUCT CATEGORIES
+    =================================================== -->
+
     <?php if ($homeCategories !== []): ?>
 
-        <section aria-labelledby="home-category-title">
+        <section
+            aria-labelledby="home-category-title"
+            class="min-w-0"
+        >
 
             <h2
                 id="home-category-title"
-                class="mb-5 text-2xl font-bold text-slate-900"
+                class="mb-3 text-xl font-bold text-slate-900 sm:mb-5 sm:text-2xl"
             >
+
                 Danh mục sản phẩm
+
             </h2>
 
-            <div class="flex flex-wrap gap-3">
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6">
 
                 <?php foreach ($homeCategories as $homeCategory): ?>
 
@@ -416,11 +439,11 @@ $homeFeatures = [
                                 $homeCategory['slug']
                             )
                         ) ?>"
-                        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600"
+                        class="flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-medium text-slate-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm"
                     >
 
                         <svg
-                            class="h-5 w-5 text-blue-600"
+                            class="h-5 w-5 shrink-0 text-blue-600"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -431,7 +454,11 @@ $homeFeatures = [
                             <path d="M12 18h.01"/>
                         </svg>
 
-                        <?= View::escape($homeCategory['name']) ?>
+                        <span class="min-w-0 [overflow-wrap:anywhere]">
+
+                            <?= View::escape($homeCategory['name']) ?>
+
+                        </span>
 
                     </a>
 
@@ -443,19 +470,27 @@ $homeFeatures = [
 
     <?php endif; ?>
 
-    <!-- Product brands -->
+    <!-- ==================================================
+         PRODUCT BRANDS
+    =================================================== -->
+
     <?php if ($homeBrands !== []): ?>
 
-        <section aria-labelledby="home-brand-title">
+        <section
+            aria-labelledby="home-brand-title"
+            class="min-w-0"
+        >
 
             <h2
                 id="home-brand-title"
-                class="mb-5 text-2xl font-bold text-slate-900"
+                class="mb-3 text-xl font-bold text-slate-900 sm:mb-5 sm:text-2xl"
             >
+
                 Thương hiệu điện thoại
+
             </h2>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
 
                 <?php foreach ($homeBrands as $homeBrand): ?>
 
@@ -466,10 +501,14 @@ $homeFeatures = [
                                 $homeBrand['slug']
                             )
                         ) ?>"
-                        class="flex min-h-20 items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center font-bold break-words text-slate-700 transition hover:border-blue-500 hover:text-blue-600 hover:shadow-sm"
+                        class="flex min-h-16 min-w-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-3 text-center text-sm font-bold text-slate-700 transition hover:border-blue-500 hover:text-blue-600 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:min-h-20 sm:p-4 sm:text-base"
                     >
 
-                        <?= View::escape($homeBrand['name']) ?>
+                        <span class="min-w-0 [overflow-wrap:anywhere]">
+
+                            <?= View::escape($homeBrand['name']) ?>
+
+                        </span>
 
                     </a>
 
@@ -481,26 +520,32 @@ $homeFeatures = [
 
     <?php endif; ?>
 
-    <!-- Latest products -->
+    <!-- ==================================================
+         LATEST PRODUCTS
+    =================================================== -->
+
     <section
         id="home-latest-products"
         aria-labelledby="home-products-title"
-        class="scroll-mt-28"
+        class="min-w-0 scroll-mt-36 lg:scroll-mt-40"
     >
 
         <!-- Section heading -->
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
 
-            <div>
+        <div class="mb-4 flex min-w-0 flex-col items-start justify-between gap-2 sm:mb-6 sm:flex-row sm:items-center sm:gap-4">
+
+            <div class="min-w-0">
 
                 <h2
                     id="home-products-title"
-                    class="text-2xl font-bold text-slate-900 sm:text-3xl"
+                    class="text-xl font-bold text-slate-900 sm:text-2xl lg:text-3xl"
                 >
+
                     Sản phẩm mới nhất
+
                 </h2>
 
-                <p class="mt-2 text-sm text-slate-500">
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-500 sm:mt-2 sm:text-sm">
 
                     Khám phá những sản phẩm vừa được cập nhật.
 
@@ -510,13 +555,13 @@ $homeFeatures = [
 
             <a
                 href="<?= View::escape($homeCatalogUrl) ?>"
-                class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
+                class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg text-sm font-semibold text-blue-600 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
 
                 Xem tất cả
 
                 <svg
-                    class="h-5 w-5"
+                    class="h-5 w-5 shrink-0"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -533,10 +578,11 @@ $homeFeatures = [
         <?php if ($homeProducts === []): ?>
 
             <!-- Empty state -->
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center sm:px-6 sm:py-16">
 
                 <svg
-                    class="mx-auto h-16 w-16 text-slate-300"
+                    class="mx-auto h-12 w-12 text-slate-300 sm:h-16 sm:w-16"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -547,13 +593,13 @@ $homeFeatures = [
                     <path d="M12 18h.01"/>
                 </svg>
 
-                <h3 class="mt-4 text-lg font-semibold text-slate-900">
+                <h3 class="mt-4 text-base font-semibold text-slate-900 sm:text-lg">
 
                     Chưa có sản phẩm
 
                 </h3>
 
-                <p class="mt-2 text-sm text-slate-500">
+                <p class="mt-2 text-sm leading-relaxed text-slate-500">
 
                     Sản phẩm mới sẽ được cập nhật tại đây.
 
@@ -563,8 +609,9 @@ $homeFeatures = [
 
         <?php else: ?>
 
-            <!-- Product grid -->
-            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+            <!-- Responsive product grid -->
+
+            <div class="grid min-w-0 grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
 
                 <?php foreach ($homeProducts as $homeProduct): ?>
 
@@ -591,12 +638,13 @@ $homeFeatures = [
 
                     ?>
 
-                    <article class="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-blue-300 hover:shadow-lg">
+                    <article class="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-blue-300 hover:shadow-lg sm:rounded-2xl">
 
                         <!-- Product image -->
+
                         <a
                             href="<?= View::escape($homeProductUrl) ?>"
-                            class="relative block aspect-square overflow-hidden bg-slate-50 p-4"
+                            class="relative block aspect-square min-w-0 overflow-hidden bg-slate-50 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 sm:p-4"
                         >
 
                             <?php if ($homeThumbnail !== null): ?>
@@ -606,38 +654,42 @@ $homeFeatures = [
                                     alt="<?= View::escape($homeProduct['name']) ?>"
                                     loading="lazy"
                                     decoding="async"
-                                    class="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+                                    data-home-product-image
+                                    class="h-full w-full object-contain transition duration-300 motion-safe:group-hover:scale-105"
                                 >
-
-                            <?php else: ?>
-
-                                <div class="flex h-full w-full items-center justify-center text-slate-300">
-
-                                    <svg
-                                        class="h-20 w-20"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.2"
-                                        aria-hidden="true"
-                                    >
-                                        <rect x="5" y="2" width="14" height="20" rx="3"/>
-                                        <path d="M12 18h.01"/>
-                                    </svg>
-
-                                    <span class="sr-only">
-
-                                        <?= View::escape($homeProduct['name']) ?>
-
-                                    </span>
-
-                                </div>
 
                             <?php endif; ?>
 
+                            <!-- Image fallback -->
+
+                            <div
+                                data-home-image-fallback
+                                class="<?= $homeThumbnail !== null ? 'hidden ' : '' ?>h-full w-full items-center justify-center text-slate-300 <?= $homeThumbnail === null ? 'flex' : '' ?>"
+                            >
+
+                                <svg
+                                    class="h-16 w-16 sm:h-20 sm:w-20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    aria-hidden="true"
+                                >
+                                    <rect x="5" y="2" width="14" height="20" rx="3"/>
+                                    <path d="M12 18h.01"/>
+                                </svg>
+
+                                <span class="sr-only">
+
+                                    <?= View::escape($homeProduct['name']) ?>
+
+                                </span>
+
+                            </div>
+
                             <?php if (!$homeInStock): ?>
 
-                                <span class="absolute top-3 left-3 rounded-lg bg-slate-700 px-2.5 py-1 text-xs font-medium text-white">
+                                <span class="absolute top-2 left-2 max-w-[calc(100%-1rem)] rounded-md bg-slate-700 px-2 py-1 text-[10px] font-medium text-white sm:top-3 sm:left-3 sm:text-xs">
 
                                     Hết hàng
 
@@ -648,9 +700,12 @@ $homeFeatures = [
                         </a>
 
                         <!-- Product information -->
-                        <div class="flex flex-1 flex-col p-3 sm:p-4">
 
-                            <p class="truncate text-xs font-medium text-slate-500">
+                        <div class="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+
+                            <!-- Brand -->
+
+                            <p class="min-w-0 truncate text-xs font-medium text-slate-500">
 
                                 <?= View::escape(
                                     $homeProduct['brand_name'] ?? ''
@@ -658,11 +713,13 @@ $homeFeatures = [
 
                             </p>
 
-                            <h3 class="mt-2 line-clamp-2 min-h-10 text-sm font-semibold text-slate-900 sm:text-base">
+                            <!-- Product name -->
+
+                            <h3 class="mt-2 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-slate-900 [overflow-wrap:anywhere] sm:min-h-12 sm:text-base sm:leading-6">
 
                                 <a
                                     href="<?= View::escape($homeProductUrl) ?>"
-                                    class="hover:text-blue-600"
+                                    class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600"
                                 >
 
                                     <?= View::escape($homeProduct['name']) ?>
@@ -672,11 +729,12 @@ $homeFeatures = [
                             </h3>
 
                             <!-- Specifications -->
-                            <div class="mt-3 flex min-h-7 flex-wrap gap-1.5">
+
+                            <div class="mt-2 flex min-h-7 min-w-0 flex-wrap gap-1.5 sm:mt-3">
 
                                 <?php if (is_string($homeRam) && $homeRam !== ''): ?>
 
-                                    <span class="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600">
+                                    <span class="max-w-full rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600 [overflow-wrap:anywhere]">
 
                                         RAM <?= View::escape($homeRam) ?>
 
@@ -686,8 +744,9 @@ $homeFeatures = [
 
                             </div>
 
-                            <!-- Price -->
-                            <div class="mt-4">
+                            <!-- Product price -->
+
+                            <div class="mt-3 min-w-0 sm:mt-4">
 
                                 <?php if (is_int($homeMinPrice)): ?>
 
@@ -699,7 +758,7 @@ $homeFeatures = [
 
                                     </p>
 
-                                    <p class="mt-1 text-base font-bold text-red-600 sm:text-xl">
+                                    <p class="mt-1 text-base leading-tight font-bold text-red-600 [overflow-wrap:anywhere] sm:text-lg xl:text-xl">
 
                                         <?= View::escape(
                                             $homeFormatPrice($homeMinPrice)
@@ -709,7 +768,7 @@ $homeFeatures = [
 
                                 <?php else: ?>
 
-                                    <p class="font-semibold text-slate-600">
+                                    <p class="text-sm font-semibold text-slate-600">
 
                                         Chưa có giá
 
@@ -720,14 +779,15 @@ $homeFeatures = [
                             </div>
 
                             <!-- Stock status -->
-                            <div class="mt-3 mb-4 flex items-center gap-1.5 text-xs">
+
+                            <div class="mt-3 mb-3 flex min-w-0 items-center gap-1.5 text-xs sm:mb-4">
 
                                 <span class="h-2 w-2 shrink-0 rounded-full <?= $homeInStock
                                     ? 'bg-green-500'
                                     : 'bg-slate-400' ?>">
                                 </span>
 
-                                <span class="<?= $homeInStock
+                                <span class="min-w-0 [overflow-wrap:anywhere] <?= $homeInStock
                                     ? 'text-green-700'
                                     : 'text-slate-500' ?>">
 
@@ -740,9 +800,10 @@ $homeFeatures = [
                             </div>
 
                             <!-- Product action -->
+
                             <a
                                 href="<?= View::escape($homeProductUrl) ?>"
-                                class="mt-auto flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-center text-xs font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white sm:text-sm"
+                                class="mt-auto flex min-h-11 w-full min-w-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-2 py-2.5 text-center text-xs font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:rounded-xl sm:px-3 sm:text-sm"
                             >
 
                                 Xem chi tiết
@@ -761,18 +822,21 @@ $homeFeatures = [
 
     </section>
 
-    <!-- Bottom call to action -->
-    <section class="flex flex-col items-start justify-between gap-6 rounded-2xl bg-blue-50 p-6 sm:flex-row sm:items-center lg:p-8">
+    <!-- ==================================================
+         BOTTOM CALL TO ACTION
+    =================================================== -->
 
-        <div>
+    <section class="flex min-w-0 flex-col items-start justify-between gap-4 rounded-2xl bg-blue-50 p-4 sm:gap-6 sm:p-6 lg:flex-row lg:items-center lg:p-8">
 
-            <h2 class="text-xl font-bold text-slate-900">
+        <div class="min-w-0 flex-1">
+
+            <h2 class="text-lg font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl">
 
                 Tìm chiếc điện thoại phù hợp với bạn
 
             </h2>
 
-            <p class="mt-2 text-sm text-slate-600">
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
 
                 Lọc sản phẩm theo thương hiệu, RAM, dung lượng và mức giá.
 
@@ -782,7 +846,7 @@ $homeFeatures = [
 
         <a
             href="<?= View::escape($homeCatalogUrl) ?>"
-            class="shrink-0 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+            class="inline-flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto sm:px-6 lg:shrink-0"
         >
 
             Xem danh sách điện thoại
@@ -792,3 +856,59 @@ $homeFeatures = [
     </section>
 
 </div>
+
+<!-- ==================================================
+     PRODUCT IMAGE FALLBACK
+=================================================== -->
+
+<script>
+    (() => {
+
+        'use strict';
+
+        const images = document.querySelectorAll(
+            '[data-home-product-image]'
+        );
+
+        images.forEach((image) => {
+
+            const showFallback = () => {
+
+                const parent = image.parentElement;
+
+                if (!parent) {
+                    return;
+                }
+
+                const fallback = parent.querySelector(
+                    '[data-home-image-fallback]'
+                );
+
+                if (!fallback) {
+                    return;
+                }
+
+                image.classList.add('hidden');
+
+                fallback.classList.remove('hidden');
+
+                fallback.classList.add('flex');
+            };
+
+            image.addEventListener(
+                'error',
+                showFallback,
+                { once: true }
+            );
+
+            if (
+                image.complete
+                && image.naturalWidth === 0
+            ) {
+                showFallback();
+            }
+
+        });
+
+    })();
+</script>
