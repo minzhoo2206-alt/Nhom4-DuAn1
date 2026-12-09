@@ -6,7 +6,7 @@ use App\Core\View;
 
 /*
 |--------------------------------------------------------------------------
-| Catalog Data
+| 01. Catalog Data
 |--------------------------------------------------------------------------
 */
 
@@ -32,7 +32,7 @@ $catalogCurrentSort = $catalogFilters['sort'] ?? 'newest';
 
 /*
 |--------------------------------------------------------------------------
-| View Helpers
+| 02. View Helpers
 |--------------------------------------------------------------------------
 */
 
@@ -63,14 +63,14 @@ $catalogImage = static function (mixed $path): ?string {
 };
 
 $catalogInputClass =
-    'w-full rounded-lg border border-slate-300 '
-    . 'bg-white px-3 py-2.5 text-sm '
+    'w-full min-w-0 min-h-11 rounded-lg border border-slate-300 '
+    . 'bg-white px-3 py-2.5 text-base sm:text-sm '
     . 'outline-none focus:border-blue-500 '
     . 'focus:ring-2 focus:ring-blue-100';
 
 /*
 |--------------------------------------------------------------------------
-| SVG Icons
+| 03. SVG Icons
 |--------------------------------------------------------------------------
 */
 
@@ -114,7 +114,7 @@ $catalogIcon = static function (
 
 /*
 |--------------------------------------------------------------------------
-| Active Filter Labels
+| 04. Active Filter Labels
 |--------------------------------------------------------------------------
 */
 
@@ -175,61 +175,101 @@ foreach ($catalogFilterLabels as $key => $label) {
 
 ?>
 
-<!-- Breadcrumb -->
+<!-- ==================================================
+     BREADCRUMB
+=================================================== -->
+
 <nav
     aria-label="Đường dẫn"
-    class="mb-5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+    class="mb-4 flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-500 sm:mb-5 sm:text-sm"
+>
 
-    <a href="/" class="hover:text-blue-600">
+    <a
+        href="/"
+        class="inline-flex min-h-11 items-center hover:text-blue-600"
+    >
         Trang chủ
     </a>
 
-    <?= $catalogIcon('right', 'h-4 w-4') ?>
+    <?= $catalogIcon('right', 'h-4 w-4 shrink-0') ?>
 
-    <span aria-current="page" class="font-medium text-slate-800">
+    <span
+        aria-current="page"
+        class="font-medium text-slate-800"
+    >
         Điện thoại
     </span>
 
 </nav>
 
-<!-- Page heading -->
-<section class="mb-6">
+<!-- ==================================================
+     PAGE HEADING
+=================================================== -->
+
+<section class="mb-4 min-w-0 sm:mb-6">
 
     <h1
         id="catalog-title"
-        class="break-words text-2xl font-bold tracking-tight sm:text-3xl">
+        class="min-w-0 text-2xl font-bold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl"
+    >
 
         <?= $catalogEscape($catalogTitle) ?>
 
     </h1>
 
-    <p class="mt-2 text-sm text-slate-500">
+    <p class="mt-2 text-sm leading-relaxed text-slate-500">
+
         Khám phá và lựa chọn điện thoại phù hợp với bạn.
+
     </p>
 
 </section>
 
-<div class="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+<!-- ==================================================
+     CATALOG LAYOUT
+=================================================== -->
 
-    <!-- Filter sidebar -->
+<div class="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
+
+    <!-- ==================================================
+         FILTER SIDEBAR
+    =================================================== -->
+
     <aside class="min-w-0">
 
         <details
             id="catalog-filter-panel"
             open
-            class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            class="group/filter rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
 
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 p-4">
+            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl p-3 focus-visible:outline-2 focus-visible:outline-blue-600 sm:p-4">
 
-                <span class="flex items-center gap-2 font-bold">
+                <span class="flex min-w-0 items-center gap-2 text-sm font-bold sm:text-base">
 
-                    <?= $catalogIcon('filter', 'h-5 w-5 text-blue-600') ?>
+                    <?= $catalogIcon(
+                        'filter',
+                        'h-5 w-5 shrink-0 text-blue-600'
+                    ) ?>
 
                     Bộ lọc sản phẩm
 
+                    <?php if ($catalogChips !== []): ?>
+
+                        <span class="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 px-1.5 text-xs font-bold text-blue-700">
+
+                            <?= count($catalogChips) ?>
+
+                        </span>
+
+                    <?php endif; ?>
+
                 </span>
 
-                <?= $catalogIcon('right', 'h-4 w-4 text-slate-400') ?>
+                <?= $catalogIcon(
+                    'right',
+                    'h-4 w-4 shrink-0 text-slate-400 transition-transform group-open/filter:rotate-90'
+                ) ?>
 
             </summary>
 
@@ -237,18 +277,23 @@ foreach ($catalogFilterLabels as $key => $label) {
                 id="catalog-filter-form"
                 action="/products"
                 method="GET"
-                class="space-y-5 border-t border-slate-100 p-4">
+                class="min-w-0 space-y-4 border-t border-slate-100 p-3 sm:p-4"
+            >
 
                 <input
                     type="hidden"
                     name="sort"
-                    value="<?= $catalogEscape($catalogCurrentSort) ?>">
+                    value="<?= $catalogEscape($catalogCurrentSort) ?>"
+                >
 
                 <!-- Keyword -->
-                <div>
 
-                    <label for="catalog-keyword"
-                        class="mb-2 block text-sm font-semibold">
+                <div class="min-w-0">
+
+                    <label
+                        for="catalog-keyword"
+                        class="mb-2 block text-sm font-semibold"
+                    >
                         Tìm kiếm
                     </label>
 
@@ -259,30 +304,40 @@ foreach ($catalogFilterLabels as $key => $label) {
                         maxlength="200"
                         value="<?= $catalogEscape($catalogFilters['keyword'] ?? '') ?>"
                         placeholder="Tên điện thoại..."
-                        class="<?= $catalogInputClass ?>">
+                        class="<?= $catalogInputClass ?>"
+                    >
 
                 </div>
 
                 <!-- Category -->
-                <div>
 
-                    <label for="catalog-category"
-                        class="mb-2 block text-sm font-semibold">
+                <div class="min-w-0">
+
+                    <label
+                        for="catalog-category"
+                        class="mb-2 block text-sm font-semibold"
+                    >
                         Danh mục
                     </label>
 
                     <select
                         id="catalog-category"
                         name="category"
-                        class="<?= $catalogInputClass ?>">
+                        class="<?= $catalogInputClass ?>"
+                    >
 
-                        <option value="">Tất cả danh mục</option>
+                        <option value="">
+                            Tất cả danh mục
+                        </option>
 
                         <?php foreach ($catalogCategories as $category): ?>
 
                             <option
                                 value="<?= $catalogEscape($category['slug']) ?>"
-                                <?= ($catalogFilters['category_slug'] ?? '') === $category['slug'] ? 'selected' : '' ?>>
+                                <?= ($catalogFilters['category_slug'] ?? '') === $category['slug']
+                                    ? 'selected'
+                                    : '' ?>
+                            >
 
                                 <?= $catalogEscape($category['name']) ?>
 
@@ -295,25 +350,34 @@ foreach ($catalogFilterLabels as $key => $label) {
                 </div>
 
                 <!-- Brand -->
-                <div>
 
-                    <label for="catalog-brand"
-                        class="mb-2 block text-sm font-semibold">
+                <div class="min-w-0">
+
+                    <label
+                        for="catalog-brand"
+                        class="mb-2 block text-sm font-semibold"
+                    >
                         Thương hiệu
                     </label>
 
                     <select
                         id="catalog-brand"
                         name="brand"
-                        class="<?= $catalogInputClass ?>">
+                        class="<?= $catalogInputClass ?>"
+                    >
 
-                        <option value="">Tất cả thương hiệu</option>
+                        <option value="">
+                            Tất cả thương hiệu
+                        </option>
 
                         <?php foreach ($catalogBrands as $brand): ?>
 
                             <option
                                 value="<?= $catalogEscape($brand['slug']) ?>"
-                                <?= ($catalogFilters['brand_slug'] ?? '') === $brand['slug'] ? 'selected' : '' ?>>
+                                <?= ($catalogFilters['brand_slug'] ?? '') === $brand['slug']
+                                    ? 'selected'
+                                    : '' ?>
+                            >
 
                                 <?= $catalogEscape($brand['name']) ?>
 
@@ -326,10 +390,13 @@ foreach ($catalogFilterLabels as $key => $label) {
                 </div>
 
                 <!-- RAM -->
-                <div>
 
-                    <label for="catalog-ram"
-                        class="mb-2 block text-sm font-semibold">
+                <div class="min-w-0">
+
+                    <label
+                        for="catalog-ram"
+                        class="mb-2 block text-sm font-semibold"
+                    >
                         RAM
                     </label>
 
@@ -341,15 +408,19 @@ foreach ($catalogFilterLabels as $key => $label) {
                         pattern="[1-9][0-9]{0,2} *[Gg][Bb]"
                         value="<?= $catalogEscape($catalogFilters['ram'] ?? '') ?>"
                         placeholder="Ví dụ: 8GB"
-                        class="<?= $catalogInputClass ?>">
+                        class="<?= $catalogInputClass ?>"
+                    >
 
                 </div>
 
                 <!-- Storage -->
-                <div>
 
-                    <label for="catalog-storage"
-                        class="mb-2 block text-sm font-semibold">
+                <div class="min-w-0">
+
+                    <label
+                        for="catalog-storage"
+                        class="mb-2 block text-sm font-semibold"
+                    >
                         Dung lượng
                     </label>
 
@@ -360,15 +431,19 @@ foreach ($catalogFilterLabels as $key => $label) {
                         maxlength="40"
                         value="<?= $catalogEscape($catalogFilters['storage'] ?? '') ?>"
                         placeholder="Ví dụ: 128GB"
-                        class="<?= $catalogInputClass ?>">
+                        class="<?= $catalogInputClass ?>"
+                    >
 
                 </div>
 
                 <!-- Color -->
-                <div>
 
-                    <label for="catalog-color"
-                        class="mb-2 block text-sm font-semibold">
+                <div class="min-w-0">
+
+                    <label
+                        for="catalog-color"
+                        class="mb-2 block text-sm font-semibold"
+                    >
                         Màu sắc
                     </label>
 
@@ -379,81 +454,108 @@ foreach ($catalogFilterLabels as $key => $label) {
                         maxlength="80"
                         value="<?= $catalogEscape($catalogFilters['color'] ?? '') ?>"
                         placeholder="Ví dụ: Black"
-                        class="<?= $catalogInputClass ?>">
+                        class="<?= $catalogInputClass ?>"
+                    >
 
                 </div>
 
                 <!-- Price range -->
-                <fieldset class="space-y-3">
+
+                <fieldset class="min-w-0 space-y-3">
 
                     <legend class="mb-2 text-sm font-semibold">
+
                         Khoảng giá (VNĐ)
+
                     </legend>
 
-                    <div>
+                    <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
 
-                        <label for="catalog-min-price"
-                            class="mb-1 block text-xs text-slate-500">
-                            Giá tối thiểu
-                        </label>
+                        <div class="min-w-0">
 
-                        <input
-                            type="text"
-                            inputmode="numeric"
-                            pattern="0|[1-9][0-9]{0,13}"
-                            maxlength="14"
-                            id="catalog-min-price"
-                            name="min_price"
-                            value="<?= $catalogEscape($catalogFilters['min_price'] ?? '') ?>"
-                            placeholder="0"
-                            class="<?= $catalogInputClass ?>">
+                            <label
+                                for="catalog-min-price"
+                                class="mb-1 block text-xs text-slate-500"
+                            >
+                                Giá tối thiểu
+                            </label>
 
-                    </div>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                pattern="0|[1-9][0-9]{0,13}"
+                                maxlength="14"
+                                id="catalog-min-price"
+                                name="min_price"
+                                value="<?= $catalogEscape($catalogFilters['min_price'] ?? '') ?>"
+                                placeholder="0"
+                                class="<?= $catalogInputClass ?>"
+                            >
 
-                    <div>
+                        </div>
 
-                        <label for="catalog-max-price"
-                            class="mb-1 block text-xs text-slate-500">
-                            Giá tối đa
-                        </label>
+                        <div class="min-w-0">
 
-                        <input
-                            type="text"
-                            inputmode="numeric"
-                            pattern="0|[1-9][0-9]{0,13}"
-                            maxlength="14"
-                            id="catalog-max-price"
-                            name="max_price"
-                            value="<?= $catalogEscape($catalogFilters['max_price'] ?? '') ?>"
-                            placeholder="Không giới hạn"
-                            class="<?= $catalogInputClass ?>">
+                            <label
+                                for="catalog-max-price"
+                                class="mb-1 block text-xs text-slate-500"
+                            >
+                                Giá tối đa
+                            </label>
+
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                pattern="0|[1-9][0-9]{0,13}"
+                                maxlength="14"
+                                id="catalog-max-price"
+                                name="max_price"
+                                value="<?= $catalogEscape($catalogFilters['max_price'] ?? '') ?>"
+                                placeholder="Không giới hạn"
+                                class="<?= $catalogInputClass ?>"
+                            >
+
+                        </div>
 
                     </div>
 
                 </fieldset>
 
                 <!-- Stock -->
-                <label class="flex cursor-pointer items-center gap-3 text-sm">
+
+                <label class="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 rounded-lg py-2 text-sm">
 
                     <input
                         type="checkbox"
                         name="in_stock"
                         value="1"
-                        <?= ($catalogFilters['in_stock'] ?? false) === true ? 'checked' : '' ?>
-                        class="h-4 w-4 accent-blue-600">
+                        <?= ($catalogFilters['in_stock'] ?? false) === true
+                            ? 'checked'
+                            : '' ?>
+                        class="h-5 w-5 shrink-0 accent-blue-600"
+                    >
 
-                    Chỉ hiện sản phẩm còn hàng
+                    <span class="min-w-0 leading-relaxed">
+
+                        Chỉ hiện sản phẩm còn hàng
+
+                    </span>
 
                 </label>
 
                 <!-- Filter actions -->
+
                 <div class="space-y-2 border-t border-slate-100 pt-4">
 
                     <button
                         type="submit"
-                        class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+                        class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                    >
 
-                        <?= $catalogIcon('filter') ?>
+                        <?= $catalogIcon(
+                            'filter',
+                            'h-5 w-5 shrink-0'
+                        ) ?>
 
                         Áp dụng bộ lọc
 
@@ -461,7 +563,8 @@ foreach ($catalogFilterLabels as $key => $label) {
 
                     <a
                         href="/products"
-                        class="block rounded-lg border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:bg-slate-50">
+                        class="flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-center text-sm font-medium text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+                    >
 
                         Xóa bộ lọc
 
@@ -475,20 +578,30 @@ foreach ($catalogFilterLabels as $key => $label) {
 
     </aside>
 
-    <!-- Catalog results -->
-    <section id="catalog-results" class="min-w-0">
+    <!-- ==================================================
+         CATALOG RESULTS
+    =================================================== -->
+
+    <section
+        id="catalog-results"
+        aria-labelledby="catalog-title"
+        class="min-w-0"
+    >
 
         <!-- Result toolbar -->
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
 
-            <div>
+        <div class="mb-4 flex min-w-0 flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 xl:flex-row xl:items-center">
 
-                <p class="text-sm text-slate-600">
+            <div class="min-w-0">
+
+                <p class="text-sm text-slate-600 [overflow-wrap:anywhere]">
 
                     Tìm thấy
 
-                    <strong class="text-blue-600">
+                    <strong class="font-bold text-blue-600">
+
                         <?= number_format($catalogTotal, 0, ',', '.') ?>
+
                     </strong>
 
                     sản phẩm
@@ -500,8 +613,11 @@ foreach ($catalogFilterLabels as $key => $label) {
                     <p class="mt-1 text-xs text-slate-500">
 
                         Hiển thị
+
                         <?= (int) ($catalogPagination['from'] ?? 0) ?>
+
                         -
+
                         <?= (int) ($catalogPagination['to'] ?? 0) ?>
 
                     </p>
@@ -511,10 +627,12 @@ foreach ($catalogFilterLabels as $key => $label) {
             </div>
 
             <!-- Sort form -->
+
             <form
                 action="/products"
                 method="GET"
-                class="flex flex-wrap items-center gap-2">
+                class="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center xl:w-auto"
+            >
 
                 <?php foreach ($catalogQuery as $key => $value): ?>
 
@@ -525,63 +643,86 @@ foreach ($catalogFilterLabels as $key => $label) {
                     <input
                         type="hidden"
                         name="<?= $catalogEscape($key) ?>"
-                        value="<?= $catalogEscape($value) ?>">
+                        value="<?= $catalogEscape($value) ?>"
+                    >
 
                 <?php endforeach; ?>
 
-                <label for="catalog-sort"
-                    class="text-sm font-medium text-slate-600">
+                <label
+                    for="catalog-sort"
+                    class="shrink-0 text-sm font-medium text-slate-600"
+                >
+
                     Sắp xếp:
+
                 </label>
 
-                <select
-                    id="catalog-sort"
-                    name="sort"
-                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <div class="flex w-full min-w-0 items-center gap-2 sm:flex-1">
 
-                    <?php foreach ($catalogSortOptions as $value => $label): ?>
+                    <select
+                        id="catalog-sort"
+                        name="sort"
+                        class="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:px-3 sm:text-sm"
+                    >
 
-                        <option
-                            value="<?= $catalogEscape($value) ?>"
-                            <?= $catalogCurrentSort === $value ? 'selected' : '' ?>>
+                        <?php foreach ($catalogSortOptions as $value => $label): ?>
 
-                            <?= $catalogEscape($label) ?>
+                            <option
+                                value="<?= $catalogEscape($value) ?>"
+                                <?= $catalogCurrentSort === $value
+                                    ? 'selected'
+                                    : '' ?>
+                            >
 
-                        </option>
+                                <?= $catalogEscape($label) ?>
 
-                    <?php endforeach; ?>
+                            </option>
 
-                </select>
+                        <?php endforeach; ?>
 
-                <button
-                    type="submit"
-                    class="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">
+                    </select>
 
-                    Áp dụng
+                    <button
+                        type="submit"
+                        class="min-h-11 shrink-0 rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600"
+                    >
 
-                </button>
+                        Áp dụng
+
+                    </button>
+
+                </div>
 
             </form>
 
         </div>
 
-        <!-- Active filters -->
+        <!-- ==================================================
+             ACTIVE FILTERS
+        =================================================== -->
+
         <?php if ($catalogChips !== []): ?>
 
-            <div class="mb-5 flex flex-wrap items-center gap-2">
+            <div class="mb-4 flex min-w-0 flex-wrap items-center gap-2 sm:mb-5">
 
                 <?php foreach ($catalogChips as $chip): ?>
 
                     <a
                         href="<?= $catalogEscape($chip['url']) ?>"
                         aria-label="<?= $catalogEscape('Bỏ bộ lọc ' . $chip['label']) ?>"
-                        class="inline-flex max-w-full items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100">
+                        class="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-blue-600"
+                    >
 
-                        <span class="break-all">
+                        <span class="min-w-0 [overflow-wrap:anywhere]">
+
                             <?= $catalogEscape($chip['label']) ?>
+
                         </span>
 
-                        <?= $catalogIcon('close', 'h-4 w-4 shrink-0') ?>
+                        <?= $catalogIcon(
+                            'close',
+                            'h-4 w-4 shrink-0'
+                        ) ?>
 
                     </a>
 
@@ -589,7 +730,8 @@ foreach ($catalogFilterLabels as $key => $label) {
 
                 <a
                     href="/products"
-                    class="text-xs font-semibold text-red-600 hover:underline">
+                    class="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-red-600 hover:underline focus-visible:outline-2 focus-visible:outline-red-600"
+                >
 
                     Xóa tất cả
 
@@ -599,12 +741,16 @@ foreach ($catalogFilterLabels as $key => $label) {
 
         <?php endif; ?>
 
-        <!-- Product grid -->
+        <!-- ==================================================
+             PRODUCT GRID
+        =================================================== -->
+
         <?php if ($catalogProducts !== []): ?>
 
             <div
                 id="catalog-product-grid"
-                class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+                class="grid min-w-0 grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+            >
 
                 <?php foreach ($catalogProducts as $product): ?>
 
@@ -619,24 +765,32 @@ foreach ($catalogFilterLabels as $key => $label) {
                         $product['thumbnail'] ?? null
                     );
 
-                    $productMinPrice = $product['min_price'] ?? null;
-                    $productMaxPrice = $product['max_price'] ?? null;
+                    $productMinPrice =
+                        $product['min_price'] ?? null;
 
-                    $productStock = (int) ($product['total_stock'] ?? 0);
+                    $productMaxPrice =
+                        $product['max_price'] ?? null;
 
-                    $productRam = $product['specs']['ram'] ?? null;
+                    $productStock =
+                        (int) ($product['total_stock'] ?? 0);
+
+                    $productRam =
+                        $product['specs']['ram'] ?? null;
 
                     ?>
 
                     <article
                         data-catalog-product
-                        class="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+                        class="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md sm:rounded-2xl"
+                    >
 
                         <!-- Product image -->
+
                         <a
                             href="<?= $catalogEscape($productUrl) ?>"
                             aria-label="<?= $catalogEscape($productName) ?>"
-                            class="relative block overflow-hidden bg-slate-50 p-4">
+                            class="relative block aspect-square min-w-0 overflow-hidden bg-slate-50 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 sm:p-4"
+                        >
 
                             <?php if ($productImage !== null): ?>
 
@@ -647,34 +801,62 @@ foreach ($catalogFilterLabels as $key => $label) {
                                     decoding="async"
                                     width="320"
                                     height="320"
-                                    class="aspect-square w-full object-contain transition duration-300 group-hover:scale-105">
+                                    data-catalog-image
+                                    class="h-full w-full object-contain transition duration-300 motion-safe:group-hover:scale-105"
+                                >
 
-                            <?php else: ?>
+                            <?php endif; ?>
 
-                                <div class="flex aspect-square items-center justify-center text-slate-300">
+                            <!-- Image fallback -->
 
-                                    <?= $catalogIcon('phone', 'h-20 w-20 sm:h-28 sm:w-28') ?>
+                            <div
+                                data-catalog-fallback
+                                class="<?= $productImage !== null
+                                    ? 'hidden'
+                                    : 'flex' ?> h-full w-full items-center justify-center text-slate-300"
+                            >
 
-                                </div>
+                                <?= $catalogIcon(
+                                    'phone',
+                                    'h-16 w-16 sm:h-20 sm:w-20'
+                                ) ?>
+
+                            </div>
+
+                            <?php if ($productStock <= 0): ?>
+
+                                <span class="absolute top-2 left-2 rounded-md bg-slate-700 px-2 py-1 text-[10px] font-semibold text-white sm:text-xs">
+
+                                    Hết hàng
+
+                                </span>
 
                             <?php endif; ?>
 
                         </a>
 
                         <!-- Product information -->
-                        <div class="flex flex-1 flex-col p-3 sm:p-4">
 
-                            <p class="mb-1 truncate text-xs font-medium uppercase tracking-wide text-slate-500">
+                        <div class="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
 
-                                <?= $catalogEscape($product['brand_name'] ?? '') ?>
+                            <!-- Brand -->
+
+                            <p class="mb-1 min-w-0 truncate text-xs font-medium uppercase tracking-wide text-slate-500">
+
+                                <?= $catalogEscape(
+                                    $product['brand_name'] ?? ''
+                                ) ?>
 
                             </p>
 
-                            <h2 class="mb-3 break-words text-sm font-bold leading-snug text-slate-900 sm:text-base">
+                            <!-- Product name -->
+
+                            <h2 class="mb-3 line-clamp-2 min-h-10 text-sm leading-5 font-bold text-slate-900 [overflow-wrap:anywhere] sm:min-h-12 sm:text-base sm:leading-6">
 
                                 <a
                                     href="<?= $catalogEscape($productUrl) ?>"
-                                    class="hover:text-blue-600">
+                                    class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600"
+                                >
 
                                     <?= $catalogEscape($productName) ?>
 
@@ -683,34 +865,37 @@ foreach ($catalogFilterLabels as $key => $label) {
                             </h2>
 
                             <!-- Specifications -->
-                            <?php if (is_string($productRam) && $productRam !== ''): ?>
 
-                                <div class="mb-3">
+                            <div class="mb-3 min-h-7 min-w-0">
 
-                                    <span class="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
+                                <?php if (is_string($productRam) && $productRam !== ''): ?>
+
+                                    <span class="inline-block max-w-full rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 [overflow-wrap:anywhere]">
 
                                         RAM <?= $catalogEscape($productRam) ?>
 
                                     </span>
 
-                                </div>
+                                <?php endif; ?>
 
-                            <?php endif; ?>
+                            </div>
 
                             <!-- Product price -->
-                            <div class="mt-auto">
+
+                            <div class="mt-auto min-w-0">
 
                                 <?php if ($productMinPrice !== null): ?>
 
-                                    <?php if ($productMaxPrice !== null && $productMinPrice !== $productMaxPrice): ?>
+                                    <p class="text-xs text-slate-500">
 
-                                        <p class="text-xs text-slate-500">
-                                            Giá từ
-                                        </p>
+                                        <?= $productMaxPrice !== null
+                                            && $productMinPrice !== $productMaxPrice
+                                            ? 'Giá từ'
+                                            : 'Giá bán' ?>
 
-                                    <?php endif; ?>
+                                    </p>
 
-                                    <p class="break-words text-base font-bold text-red-600 sm:text-lg">
+                                    <p class="mt-1 text-base leading-tight font-bold text-red-600 [overflow-wrap:anywhere] sm:text-lg">
 
                                         <?= $catalogEscape(
                                             $catalogPrice((int) $productMinPrice)
@@ -721,7 +906,9 @@ foreach ($catalogFilterLabels as $key => $label) {
                                 <?php else: ?>
 
                                     <p class="text-sm font-semibold text-slate-500">
+
                                         Chưa có giá
+
                                     </p>
 
                                 <?php endif; ?>
@@ -729,22 +916,33 @@ foreach ($catalogFilterLabels as $key => $label) {
                             </div>
 
                             <!-- Stock status -->
-                            <div class="mt-3 flex items-center gap-1.5 text-xs font-medium">
+
+                            <div class="mt-3 flex min-w-0 items-center gap-1.5 text-xs font-medium">
 
                                 <?php if ($productStock > 0): ?>
 
-                                    <?= $catalogIcon('check', 'h-4 w-4 shrink-0 text-green-600') ?>
+                                    <?= $catalogIcon(
+                                        'check',
+                                        'h-4 w-4 shrink-0 text-green-600'
+                                    ) ?>
 
-                                    <span class="text-green-700">
+                                    <span class="min-w-0 text-green-700 [overflow-wrap:anywhere]">
+
                                         Còn hàng
+
                                     </span>
 
                                 <?php else: ?>
 
-                                    <?= $catalogIcon('box', 'h-4 w-4 shrink-0 text-slate-400') ?>
+                                    <?= $catalogIcon(
+                                        'box',
+                                        'h-4 w-4 shrink-0 text-slate-400'
+                                    ) ?>
 
-                                    <span class="text-slate-500">
+                                    <span class="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
+
                                         Hết hàng
+
                                     </span>
 
                                 <?php endif; ?>
@@ -752,13 +950,18 @@ foreach ($catalogFilterLabels as $key => $label) {
                             </div>
 
                             <!-- Detail button -->
+
                             <a
                                 href="<?= $catalogEscape($productUrl) ?>"
-                                class="mt-4 flex items-center justify-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-2.5 text-center text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white sm:text-sm">
+                                class="mt-4 flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-2.5 text-center text-xs font-semibold text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm"
+                            >
 
                                 Xem chi tiết
 
-                                <?= $catalogIcon('right', 'h-4 w-4 shrink-0') ?>
+                                <?= $catalogIcon(
+                                    'right',
+                                    'h-4 w-4 shrink-0'
+                                ) ?>
 
                             </a>
 
@@ -772,19 +975,28 @@ foreach ($catalogFilterLabels as $key => $label) {
 
         <?php else: ?>
 
-            <!-- Empty state -->
+            <!-- ==================================================
+                 EMPTY STATE
+            =================================================== -->
+
             <div
                 id="catalog-empty-state"
-                class="rounded-xl border border-slate-200 bg-white px-5 py-16 text-center">
+                class="min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-10 text-center sm:px-5 sm:py-16"
+            >
 
-                <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-blue-50 text-blue-500">
+                <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-500 sm:h-20 sm:w-20">
 
-                    <?= $catalogIcon('search', 'h-10 w-10') ?>
+                    <?= $catalogIcon(
+                        'search',
+                        'h-8 w-8 sm:h-10 sm:w-10'
+                    ) ?>
 
                 </div>
 
-                <h2 class="text-xl font-bold">
+                <h2 class="text-lg font-bold text-slate-900 sm:text-xl">
+
                     Không tìm thấy sản phẩm
+
                 </h2>
 
                 <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-500">
@@ -796,7 +1008,8 @@ foreach ($catalogFilterLabels as $key => $label) {
 
                 <a
                     href="/products"
-                    class="mt-6 inline-flex rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+                    class="mt-6 inline-flex min-h-11 max-w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-5"
+                >
 
                     Xem tất cả điện thoại
 
@@ -806,65 +1019,94 @@ foreach ($catalogFilterLabels as $key => $label) {
 
         <?php endif; ?>
 
-        <!-- Pagination -->
+        <!-- ==================================================
+             PAGINATION
+        =================================================== -->
+
         <?php if (($catalogPagination['total_pages'] ?? 1) > 1): ?>
 
             <nav
                 id="catalog-pagination"
                 aria-label="Phân trang sản phẩm"
-                class="mt-8 flex flex-wrap items-center justify-center gap-2">
+                class="mt-6 min-w-0 sm:mt-8"
+            >
 
-                <?php if (!empty($catalogPagination['previous_url'])): ?>
+                <p class="mb-3 text-center text-sm text-slate-500">
 
-                    <a
-                        href="<?= $catalogEscape($catalogPagination['previous_url']) ?>"
-                        aria-label="Trang trước"
-                        class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white hover:border-blue-500 hover:text-blue-600">
+                    Trang
 
-                        <?= $catalogIcon('left') ?>
+                    <strong class="text-slate-900">
 
-                    </a>
+                        <?= (int) ($catalogPagination['current_page'] ?? 1) ?>
 
-                <?php endif; ?>
+                    </strong>
 
-                <?php foreach ($catalogPagination['links'] ?? [] as $link): ?>
+                    /
 
-                    <?php if ($link['is_current']): ?>
+                    <?= (int) ($catalogPagination['total_pages'] ?? 1) ?>
 
-                        <span
-                            aria-current="page"
-                            class="flex h-10 min-w-10 items-center justify-center rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white">
+                </p>
 
-                            <?= (int) $link['page'] ?>
+                <div class="flex min-w-0 flex-wrap items-center justify-center gap-1.5 sm:gap-2">
 
-                        </span>
-
-                    <?php else: ?>
+                    <?php if (!empty($catalogPagination['previous_url'])): ?>
 
                         <a
-                            href="<?= $catalogEscape($link['url']) ?>"
-                            class="flex h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium hover:border-blue-500 hover:text-blue-600">
+                            href="<?= $catalogEscape($catalogPagination['previous_url']) ?>"
+                            aria-label="Trang trước"
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white transition hover:border-blue-500 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600"
+                        >
 
-                            <?= (int) $link['page'] ?>
+                            <?= $catalogIcon('left') ?>
 
                         </a>
 
                     <?php endif; ?>
 
-                <?php endforeach; ?>
+                    <?php foreach ($catalogPagination['links'] ?? [] as $link): ?>
 
-                <?php if (!empty($catalogPagination['next_url'])): ?>
+                        <?php if ($link['is_current']): ?>
 
-                    <a
-                        href="<?= $catalogEscape($catalogPagination['next_url']) ?>"
-                        aria-label="Trang tiếp theo"
-                        class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white hover:border-blue-500 hover:text-blue-600">
+                            <span
+                                aria-current="page"
+                                class="flex h-11 min-w-11 items-center justify-center rounded-lg bg-blue-600 px-2 text-sm font-semibold text-white sm:px-3"
+                            >
 
-                        <?= $catalogIcon('right') ?>
+                                <?= (int) $link['page'] ?>
 
-                    </a>
+                            </span>
 
-                <?php endif; ?>
+                        <?php else: ?>
+
+                            <a
+                                href="<?= $catalogEscape($link['url']) ?>"
+                                aria-label="Trang <?= (int) $link['page'] ?>"
+                                class="flex h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-sm font-medium transition hover:border-blue-500 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600 sm:px-3"
+                            >
+
+                                <?= (int) $link['page'] ?>
+
+                            </a>
+
+                        <?php endif; ?>
+
+                    <?php endforeach; ?>
+
+                    <?php if (!empty($catalogPagination['next_url'])): ?>
+
+                        <a
+                            href="<?= $catalogEscape($catalogPagination['next_url']) ?>"
+                            aria-label="Trang tiếp theo"
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white transition hover:border-blue-500 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600"
+                        >
+
+                            <?= $catalogIcon('right') ?>
+
+                        </a>
+
+                    <?php endif; ?>
+
+                </div>
 
             </nav>
 
@@ -874,10 +1116,71 @@ foreach ($catalogFilterLabels as $key => $label) {
 
 </div>
 
-<!-- Catalog interactions -->
+<!-- ==================================================
+     CATALOG INTERACTIONS
+=================================================== -->
+
 <script>
     (() => {
+
         'use strict';
+
+        /*
+        |--------------------------------------------------------------------------
+        | 01. Product image fallback
+        |--------------------------------------------------------------------------
+        */
+
+        const images = document.querySelectorAll(
+            '[data-catalog-image]'
+        );
+
+        images.forEach((image) => {
+
+            const parent = image.parentElement;
+
+            if (!parent) {
+                return;
+            }
+
+            const fallback = parent.querySelector(
+                '[data-catalog-fallback]'
+            );
+
+            if (!fallback) {
+                return;
+            }
+
+            const showFallback = () => {
+
+                image.classList.add('hidden');
+
+                fallback.classList.remove('hidden');
+
+                fallback.classList.add('flex');
+
+            };
+
+            image.addEventListener(
+                'error',
+                showFallback,
+                { once: true }
+            );
+
+            if (
+                image.complete
+                && image.naturalWidth === 0
+            ) {
+                showFallback();
+            }
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | 02. Get filter elements
+        |--------------------------------------------------------------------------
+        */
 
         const form = document.getElementById(
             'catalog-filter-form'
@@ -895,44 +1198,92 @@ foreach ($catalogFilterLabels as $key => $label) {
             'catalog-max-price'
         );
 
+        if (
+            !form
+            || !panel
+            || !minPrice
+            || !maxPrice
+        ) {
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 03. Responsive filter panel
+        |--------------------------------------------------------------------------
+        */
+
         const desktop = window.matchMedia(
             '(min-width: 1024px)'
         );
 
         const updatePanel = () => {
+
             panel.open = desktop.matches;
+
         };
 
         updatePanel();
 
-        desktop.addEventListener('change', updatePanel);
+        desktop.addEventListener(
+            'change',
+            updatePanel
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | 04. Validate price range
+        |--------------------------------------------------------------------------
+        */
 
         const validatePrice = () => {
+
             maxPrice.setCustomValidity('');
 
             if (
-                minPrice.value !== '' &&
-                maxPrice.value !== '' &&
-                Number(minPrice.value) > Number(maxPrice.value)
+                minPrice.value !== ''
+                && maxPrice.value !== ''
+                && Number(minPrice.value) > Number(maxPrice.value)
             ) {
+
                 maxPrice.setCustomValidity(
                     'Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.'
                 );
 
                 return false;
+
             }
 
             return true;
+
         };
 
-        minPrice.addEventListener('input', validatePrice);
-        maxPrice.addEventListener('input', validatePrice);
+        minPrice.addEventListener(
+            'input',
+            validatePrice
+        );
+
+        maxPrice.addEventListener(
+            'input',
+            validatePrice
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | 05. Submit filter form
+        |--------------------------------------------------------------------------
+        */
 
         form.addEventListener('submit', (event) => {
+
             if (!validatePrice()) {
+
                 event.preventDefault();
+
                 maxPrice.reportValidity();
+
                 return;
+
             }
 
             event.preventDefault();
@@ -940,17 +1291,25 @@ foreach ($catalogFilterLabels as $key => $label) {
             const params = new URLSearchParams();
 
             for (const [key, value] of new FormData(form)) {
+
                 const normalized = String(value).trim();
 
                 if (normalized === '') {
                     continue;
                 }
 
-                if (key === 'sort' && normalized === 'newest') {
+                if (
+                    key === 'sort'
+                    && normalized === 'newest'
+                ) {
                     continue;
                 }
 
-                params.set(key, normalized);
+                params.set(
+                    key,
+                    normalized
+                );
+
             }
 
             const query = params.toString();
@@ -958,6 +1317,8 @@ foreach ($catalogFilterLabels as $key => $label) {
             window.location.assign(
                 '/products' + (query ? '?' + query : '')
             );
+
         });
+
     })();
 </script>
