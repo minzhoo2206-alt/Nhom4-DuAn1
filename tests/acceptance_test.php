@@ -49,6 +49,7 @@ $suites = [
         'marker' => 'CORE MVC TEST PASSED!',
         'minimum' => 23,
     ],
+
     [
         'name' => 'Authentication',
         'file' => 'auth_test.php',
@@ -56,6 +57,7 @@ $suites = [
         'marker' => 'AUTHENTICATION TEST PASSED!',
         'minimum' => 50,
     ],
+
     [
         'name' => 'Product & Inventory',
         'file' => 'product_test.php',
@@ -63,6 +65,7 @@ $suites = [
         'marker' => 'PRODUCT AND INVENTORY TEST PASSED!',
         'minimum' => 89,
     ],
+
     [
         'name' => 'Commerce',
         'file' => 'commerce_test.php',
@@ -70,6 +73,33 @@ $suites = [
         'marker' => 'COMMERCE INTEGRATION TEST PASSED!',
         'minimum' => 152,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | DASH.05.03 - Dashboard Test Suite
+    |--------------------------------------------------------------------------
+    |
+    | Dashboard tests use a read-only transaction.
+    | No --allow-db-write argument is required.
+    |
+    | The number of assertions may increase depending
+    | on recent orders and inventory alert records.
+    |
+    */
+
+    [
+        'name' => 'Admin Dashboard',
+        'file' => 'dashboard_test.php',
+        'arguments' => [],
+        'marker' => 'ALL DASHBOARD TESTS PASSED',
+        'minimum' => 131,
+        'required_markers' => [
+            'Database mode: READ ONLY',
+            'No database records were modified.',
+        ],
+        'allow_skips' => false,
+    ],
+
     [
         'name' => 'HTTP & Security',
         'file' => 'http_security_test.php',
@@ -139,6 +169,7 @@ final class ProcessRunner
          * Temporary files prevent stdout/stderr
          * pipe deadlocks on Windows.
          */
+
         $stdout = tmpfile();
         $stderr = tmpfile();
 
@@ -190,6 +221,7 @@ final class ProcessRunner
             /*
              * Child processes do not require input.
              */
+
             fclose($pipes[0]);
 
             $exitCode = proc_close($process);
@@ -268,6 +300,29 @@ final class TestSummary
         return false;
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Required Markers
+    |--------------------------------------------------------------------------
+    |
+    | Unlike the success marker, every required
+    | marker must appear in the output.
+    |
+    */
+
+    private static function hasRequiredMarkers(
+        string $output,
+        array $markers
+    ): bool {
+        foreach ($markers as $marker) {
+            if (!str_contains($output, $marker)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function parse(
         array $suite,
         array $process
@@ -294,6 +349,12 @@ final class TestSummary
             $suite['marker']
         );
 
+        $hasRequiredMarkers =
+            self::hasRequiredMarkers(
+                $output,
+                $suite['required_markers'] ?? []
+            );
+
         $hasFatalError = preg_match(
             '/^Fatal error\s*:\s*YES\s*$/mi',
             $output
@@ -313,10 +374,34 @@ final class TestSummary
             $passed !== null
             && $failed !== null;
 
+        $allowSkips = $suite['allow_skips'] ?? true;
+
+        $validSkips =
+            $allowSkips || $skipped === 0;
+
+        /*
+         * Dashboard test reports Total instead of
+         * Executed or Total checks.
+         */
+
+        if ($suite['file'] === 'dashboard_test.php') {
+            $total = self::readNumber(
+                $output,
+                'Total'
+            );
+
+            $validSummary =
+                $validSummary
+                && $total !== null
+                && $total === ($passed + $failed);
+        }
+
         $success =
             $process['exit_code'] === 0
             && $validSummary
             && $hasSuccessMarker
+            && $hasRequiredMarkers
+            && $validSkips
             && $passed >= $suite['minimum']
             && $failed === 0
             && !$hasFatalError
@@ -334,6 +419,8 @@ final class TestSummary
             'duration' => $process['duration'],
             'summary_valid' => $validSummary,
             'success_marker' => $hasSuccessMarker,
+            'required_markers' => $hasRequiredMarkers,
+            'valid_skips' => $validSkips,
             'cleanup_error' => $hasCleanupError,
         ];
     }
@@ -344,7 +431,6 @@ final class TestSummary
 | 06. Local HTTP Server Check
 |--------------------------------------------------------------------------
 */
-
 
 function verifyLocalServer(): bool
 {
@@ -388,14 +474,14 @@ function verifyLocalServer(): bool
     }
 }
 
-
 /*
 |--------------------------------------------------------------------------
 | 07. Fresh Database Connection
 |--------------------------------------------------------------------------
 |
-| Create an independent PDO connection instead of reusing
-| the Database singleton after long-running test suites.
+| Create an independent PDO connection instead of
+| reusing the Database singleton after long-running
+| test suites.
 |
 */
 
@@ -414,9 +500,6 @@ function createFreshDatabaseConnection(
 
     $options = $config['options'];
 
-    /*
-     * Ensure a new non-persistent connection.
-     */
     $options[PDO::ATTR_PERSISTENT] = false;
 
     return new PDO(
@@ -435,11 +518,14 @@ function createFreshDatabaseConnection(
 
 try {
     section(
-        'PHONE STORE - FINAL BACKEND ACCEPTANCE'
+        'PHONE STORE - SYSTEM ACCEPTANCE TEST'
     );
 
-    echo 'Scope: M01 - M04' . PHP_EOL;
+    echo 'Scope: M01 - M04 and M05 Dashboard';
+    echo PHP_EOL;
+
     echo 'PHP: ' . PHP_VERSION . PHP_EOL;
+
     echo 'Started: ' . date('Y-m-d H:i:s');
     echo PHP_EOL;
 
@@ -529,6 +615,7 @@ try {
             'config/database.php',
             'public/index.php',
             'public/.htaccess',
+
             'app/Core/Database.php',
             'app/Core/Router.php',
             'app/Core/Controller.php',
@@ -537,14 +624,21 @@ try {
             'app/Core/Session.php',
             'app/Core/Csrf.php',
             'app/Core/Validator.php',
+
             'app/Controllers/HomeController.php',
+
+            'app/Models/Dashboard.php',
+
             'app/Views/layouts/main.php',
             'app/Views/layouts/admin.php',
             'app/Views/home/index.php',
+            'app/Views/admin/dashboard/index.php',
+
             'app/Services/CartService.php',
             'app/Services/CheckoutService.php',
             'app/Services/OrderService.php',
             'app/Services/VNPayService.php',
+
         ] as $file
     ) {
         preflight(
@@ -552,6 +646,43 @@ try {
             is_file($root . '/' . $file)
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard Controller Structure
+    |--------------------------------------------------------------------------
+    */
+
+    $dashboardControllers = [
+        'app/Controllers/AdminDashboardController.php'
+        => 'App\\Controllers\\AdminDashboardController',
+
+        'app/Controllers/Admin/DashboardController.php'
+        => 'App\\Controllers\\Admin\\DashboardController',
+    ];
+
+    $dashboardControllerClass = null;
+
+    foreach (
+        $dashboardControllers as $file => $class
+    ) {
+        if (is_file($root . '/' . $file)) {
+            $dashboardControllerClass = $class;
+
+            break;
+        }
+    }
+
+    preflight(
+        'Dashboard controller file exists',
+        $dashboardControllerClass !== null
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Verify All Test Suite Files
+    |--------------------------------------------------------------------------
+    */
 
     foreach ($suites as $suite) {
         preflight(
@@ -639,7 +770,9 @@ try {
             \App\Core\Csrf::class,
             \App\Core\Validator::class,
             \App\Core\Upload::class,
+
             \App\Controllers\HomeController::class,
+
             \App\Models\User::class,
             \App\Models\Product::class,
             \App\Models\ProductVariant::class,
@@ -653,10 +786,14 @@ try {
             \App\Models\OrderItem::class,
             \App\Models\Payment::class,
             \App\Models\OrderStatusHistory::class,
+
+            \App\Models\Dashboard::class,
+
             \App\Services\CartService::class,
             \App\Services\CheckoutService::class,
             \App\Services\OrderService::class,
             \App\Services\VNPayService::class,
+
         ] as $class
     ) {
         preflight(
@@ -664,6 +801,36 @@ try {
             class_exists($class)
         );
     }
+
+    preflight(
+        'Autoload: ' . $dashboardControllerClass,
+        is_string($dashboardControllerClass)
+            && class_exists($dashboardControllerClass)
+    );
+
+    preflight(
+        'Dashboard controller extends MVC Controller',
+        is_subclass_of(
+            $dashboardControllerClass,
+            \App\Core\Controller::class
+        )
+    );
+
+    preflight(
+        'Dashboard controller index action exists',
+        method_exists(
+            $dashboardControllerClass,
+            'index'
+        )
+    );
+
+    preflight(
+        'Dashboard model getData method exists',
+        method_exists(
+            \App\Models\Dashboard::class,
+            'getData'
+        )
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -767,9 +934,10 @@ try {
     /*
      * Release local references.
      *
-     * Database may retain its singleton internally,
-     * but the final check will not reuse it.
+     * The final database check will use
+     * an independent PDO connection.
      */
+
     $statement = null;
     $pdo = null;
 
@@ -920,10 +1088,58 @@ try {
         );
 
         /*
-         * Stop immediately on a failed suite.
-         * Do not create additional test fixtures.
-         */
+        |--------------------------------------------------------------------------
+        | Suite Failure Diagnostics
+        |--------------------------------------------------------------------------
+        */
+
         if ($result['status'] !== 'PASS') {
+            echo PHP_EOL;
+            echo '[SUITE DIAGNOSTICS]' . PHP_EOL;
+
+            echo 'Valid summary: '
+                . ($result['summary_valid']
+                    ? 'YES'
+                    : 'NO')
+                . PHP_EOL;
+
+            echo 'Success marker: '
+                . ($result['success_marker']
+                    ? 'YES'
+                    : 'NO')
+                . PHP_EOL;
+
+            echo 'Required markers: '
+                . ($result['required_markers']
+                    ? 'YES'
+                    : 'NO')
+                . PHP_EOL;
+
+            echo 'Skip policy valid: '
+                . ($result['valid_skips']
+                    ? 'YES'
+                    : 'NO')
+                . PHP_EOL;
+
+            echo 'Cleanup error: '
+                . ($result['cleanup_error']
+                    ? 'YES'
+                    : 'NO')
+                . PHP_EOL;
+
+            echo 'Minimum passed checks: '
+                . $suite['minimum']
+                . PHP_EOL;
+
+            echo 'Actual passed checks: '
+                . ($result['passed'] ?? 'N/A')
+                . PHP_EOL;
+
+            /*
+             * Stop immediately on failure.
+             * Do not create additional fixtures.
+             */
+
             throw new RuntimeException(
                 'Test suite failed: '
                     . $suite['name']
@@ -933,11 +1149,8 @@ try {
 
     /*
     |--------------------------------------------------------------------------
-    | H. Final Database Check - FIXED
+    | H. Final Database Check
     |--------------------------------------------------------------------------
-    |
-    | The original PDO singleton may have expired
-    | during the long-running test suites.
     |
     | Open a fresh non-persistent PDO connection.
     |
@@ -974,12 +1187,12 @@ try {
         );
 
         preflight(
-            'All five suites executed',
+            'All ' . count($suites) . ' suites executed',
             count($results) === count($suites)
         );
 
         preflight(
-            'All five suites passed',
+            'All ' . count($suites) . ' suites passed',
             count(
                 array_filter(
                     $results,
@@ -1012,6 +1225,7 @@ try {
      * Do not print credentials, DSN or
      * the full database exception message.
      */
+
     if ($exception instanceof PDOException) {
         echo 'SQLSTATE: '
             . $exception->getCode()
@@ -1206,7 +1420,10 @@ if ($totalSkipped > 0) {
 
 echo PHP_EOL;
 
-echo 'Scope: M01 - M04 backend implementation.';
+echo 'Scope: M01 - M04 backend and M05 Admin Dashboard.';
+echo PHP_EOL;
+
+echo 'Admin Dashboard acceptance: PASSED.';
 echo PHP_EOL;
 
 echo 'Production readiness: NOT CERTIFIED.';
@@ -1221,7 +1438,7 @@ echo PHP_EOL;
 section('HANDOVER LIMITATIONS');
 
 $limitations = [
-    'Complete missing frontend views and layouts.',
+    'Complete any remaining frontend views and layouts.',
     'Repeat skipped HTTP rendering checks.',
     'Verify HTTPS, Secure cookies and HSTS.',
     'Verify Apache and iNET deployment.',
@@ -1230,6 +1447,8 @@ $limitations = [
     'Review payment expiry and stock restoration.',
     'Perform final frontend/backend integration.',
     'Review production security configuration.',
+    'Verify dashboard responsiveness in real browsers.',
+    'Review dashboard query performance with large datasets.',
 ];
 
 foreach ($limitations as $index => $limitation) {
@@ -1240,9 +1459,12 @@ foreach ($limitations as $index => $limitation) {
 }
 
 echo PHP_EOL;
+
 echo str_repeat('=', 75) . PHP_EOL;
-echo 'M01 - M04 BACKEND ACCEPTANCE COMPLETE';
+
+echo 'M01 - M04 AND M05 DASHBOARD ACCEPTANCE COMPLETE';
 echo PHP_EOL;
+
 echo str_repeat('=', 75) . PHP_EOL;
 
 exit(0);
