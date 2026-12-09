@@ -10,8 +10,10 @@ use App\Core\Csrf;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Models\User;
+use App\Services\CartService;
 use DomainException;
 use InvalidArgumentException;
+use Throwable;
 
 final class AuthController extends Controller
 {
@@ -21,9 +23,18 @@ final class AuthController extends Controller
 
     private const LOGIN_LOCK_SECONDS = 300;
 
-    /**
-     * Display the login form.
-     */
+    private const GUEST_CART_KEY = 'commerce_guest_cart';
+
+    private const COUPON_KEY = 'commerce_cart_coupon';
+
+    private const MERGE_OWNER_KEY = 'commerce_merge_owner';
+
+    /*
+    |--------------------------------------------------------------------------
+    | 01. Display Login Form
+    |--------------------------------------------------------------------------
+    */
+
     public function showLogin(): void
     {
         Auth::requireGuest();
@@ -38,9 +49,12 @@ final class AuthController extends Controller
         ], null);
     }
 
-    /**
-     * Handle a login request.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | 02. Handle Login
+    |--------------------------------------------------------------------------
+    */
+
     public function login(): void
     {
         $this->verifyPostRequest();
@@ -63,7 +77,7 @@ final class AuthController extends Controller
                 [
                     'email' => [
                         'Bạn đã thử đăng nhập quá nhiều lần. '
-                            . 'Vui lòng thử lại sau 5 phút.',
+                        . 'Vui lòng thử lại sau 5 phút.',
                     ],
                 ],
                 $old
@@ -123,16 +137,34 @@ final class AuthController extends Controller
             'Đăng nhập thành công.'
         );
 
+        /*
+         * Administrator must not inherit
+         * guest commerce session data.
+         */
         if (Auth::isAdmin()) {
+            $this->clearGuestCommerceSession();
+
             $this->redirect('/admin', 303);
+        }
+
+        /*
+         * Merge guest cart only for customers.
+         */
+        if (Auth::isCustomer()) {
+            $redirectUrl = $this->mergeGuestCartAfterLogin();
+
+            $this->redirect($redirectUrl, 303);
         }
 
         $this->redirect('/', 303);
     }
 
-    /**
-     * Display the registration form.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | 03. Display Registration Form
+    |--------------------------------------------------------------------------
+    */
+
     public function showRegister(): void
     {
         Auth::requireGuest();
@@ -147,9 +179,12 @@ final class AuthController extends Controller
         ], null);
     }
 
-    /**
-     * Handle a registration request.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | 04. Handle Registration
+    |--------------------------------------------------------------------------
+    */
+
     public function register(): void
     {
         $this->verifyPostRequest();
@@ -160,15 +195,19 @@ final class AuthController extends Controller
             'name' => trim(
                 $this->postString('name')
             ),
+
             'email' => strtolower(
                 trim($this->postString('email'))
             ),
+
             'phone' => trim(
                 $this->postString('phone')
             ),
+
             'password' => $this->postString(
                 'password'
             ),
+
             'password_confirmation' => $this->postString(
                 'password_confirmation'
             ),
@@ -245,13 +284,22 @@ final class AuthController extends Controller
         $this->redirect('/login', 303);
     }
 
-    /**
-     * Handle a logout request.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | 05. Handle Logout
+    |--------------------------------------------------------------------------
+    */
+
     public function logout(): void
     {
         $this->verifyPostRequest();
 
+        /*
+         * Auth::logout() clears session data,
+         * regenerates the session ID and CSRF token.
+         *
+         * The customer's database cart is preserved.
+         */
         Auth::logout();
 
         Session::flash(
@@ -262,13 +310,171 @@ final class AuthController extends Controller
         $this->redirect('/login', 303);
     }
 
-    /**
-     * Validate registration data.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Merge Guest Cart After Login
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * Validate registration data.
-     */
+    private function mergeGuestCartAfterLogin(): string
+    {
+        try {
+            $guestItems = Session::get(
+                self::GUEST_CART_KEY,
+                []
+            );
+
+            $owner = Session::get(
+                self::MERGE_OWNER_KEY
+            );
+
+            $userId = Auth::id();
+
+            if ($userId === null) {
+                return '/';
+            }
+
+            /*
+             * Never merge a cart associated
+             * with a different customer.
+             */
+            if (
+                $owner !== null
+                && $owner !== $userId
+            ) {
+                $this->clearGuestCommerceSession();
+
+                return '/';
+            }
+
+            /*
+             * No guest items means no database
+             * merge transaction is necessary.
+             */
+            if ($guestItems === []) {
+                Session::remove(
+                    self::MERGE_OWNER_KEY
+                );
+
+                Session::remove(
+                    self::COUPON_KEY
+                );
+
+                return '/';
+            }
+
+            /*
+             * Bind pending guest data to
+             * the authenticated customer.
+             */
+            Session::set(
+                self::MERGE_OWNER_KEY,
+                $userId
+            );
+
+            $cartService = new CartService();
+
+            $result = $cartService->mergeGuestCart();
+
+            $mergedQuantity = $result['merged_quantity'];
+
+            $remainingItems = $result['remaining_items'];
+
+            /*
+             * All guest items were merged.
+             */
+            if ($result['complete'] === true) {
+                if ($mergedQuantity > 0) {
+                    Session::flash(
+                        'success',
+                        'Đăng nhập thành công. Đã hợp nhất '
+                        . $mergedQuantity
+                        . ' sản phẩm vào giỏ hàng.'
+                    );
+                }
+
+                return '/cart';
+            }
+
+            /*
+             * Some items could not be merged.
+             * CartService preserves them in Session.
+             */
+            if ($remainingItems !== []) {
+                Session::flash(
+                    'warning',
+                    'Một số sản phẩm chưa thể hợp nhất '
+                    . 'do không đủ tồn kho hoặc không còn khả dụng. '
+                    . 'Vui lòng kiểm tra giỏ hàng.'
+                );
+            }
+
+            if ($mergedQuantity > 0) {
+                Session::flash(
+                    'success',
+                    'Đăng nhập thành công. Đã hợp nhất '
+                    . $mergedQuantity
+                    . ' sản phẩm vào giỏ hàng.'
+                );
+            }
+
+            return '/cart';
+
+        } catch (Throwable $exception) {
+            /*
+             * Authentication must not be rolled back
+             * because cart merging failed.
+             *
+             * Do not expose database errors or
+             * automatically retry an uncertain merge.
+             */
+            error_log(
+                '[AuthController] Guest cart merge failed: '
+                . get_class($exception)
+                . ' at '
+                . basename($exception->getFile())
+                . ':'
+                . $exception->getLine()
+            );
+
+            Session::flash(
+                'warning',
+                'Đăng nhập thành công nhưng chưa thể xác nhận '
+                . 'kết quả hợp nhất giỏ hàng. '
+                . 'Vui lòng kiểm tra giỏ hàng trước khi thử lại.'
+            );
+
+            return '/cart';
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Clear Guest Commerce Session
+    |--------------------------------------------------------------------------
+    */
+
+    private function clearGuestCommerceSession(): void
+    {
+        Session::remove(
+            self::GUEST_CART_KEY
+        );
+
+        Session::remove(
+            self::COUPON_KEY
+        );
+
+        Session::remove(
+            self::MERGE_OWNER_KEY
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Registration Validation
+    |--------------------------------------------------------------------------
+    */
+
     private function validateRegistration(
         array $data
     ): array {
@@ -279,38 +485,37 @@ final class AuthController extends Controller
                 'email' => 'required|string|email|max:190',
                 'phone' => 'nullable|string|phone|max:20',
                 'password' => 'required|string|min:8',
+
                 'password_confirmation' =>
-                'required|string|same:password',
+                    'required|string|same:password',
             ],
             [
                 'password_confirmation.same' =>
-                'Mật khẩu xác nhận không khớp.',
+                    'Mật khẩu xác nhận không khớp.',
             ],
             [
                 'name' => 'Họ và tên',
                 'email' => 'Email',
                 'phone' => 'Số điện thoại',
                 'password' => 'Mật khẩu',
+
                 'password_confirmation' =>
-                'Mật khẩu xác nhận',
+                    'Mật khẩu xác nhận',
             ]
         );
 
         $errors = $validator->errors();
 
-        // Validate UTF-8 encoding for the user's name.
         if (!mb_check_encoding($data['name'], 'UTF-8')) {
             $errors['name'][] =
                 'Họ và tên chứa ký tự không hợp lệ.';
         }
 
-        // Enforce the database email length limit.
         if (strlen($data['email']) > 190) {
             $errors['email'][] =
                 'Email không được vượt quá 190 byte.';
         }
 
-        // Enforce bcrypt password restrictions.
         if (
             !mb_check_encoding(
                 $data['password'],
@@ -326,10 +531,12 @@ final class AuthController extends Controller
         return $errors;
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Read POST String
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * Read a string from POST data only.
-     */
     private function postString(string $key): string
     {
         $value = $_POST[$key] ?? '';
@@ -339,9 +546,12 @@ final class AuthController extends Controller
             : '';
     }
 
-    /**
-     * Verify HTTP method and CSRF token.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Private: HTTP Method and CSRF Protection
+    |--------------------------------------------------------------------------
+    */
+
     private function verifyPostRequest(): void
     {
         if (!$this->isPost()) {
@@ -363,9 +573,12 @@ final class AuthController extends Controller
         }
     }
 
-    /**
-     * Store validation errors and redirect.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Redirect With Validation Errors
+    |--------------------------------------------------------------------------
+    */
+
     private function redirectWithErrors(
         string $url,
         array $errors,
@@ -378,9 +591,12 @@ final class AuthController extends Controller
         $this->redirect($url, 303);
     }
 
-    /**
-     * Check the current session login limit.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Login Rate Limit
+    |--------------------------------------------------------------------------
+    */
+
     private function isLoginLimited(): bool
     {
         $attempts = Session::get(
@@ -404,9 +620,12 @@ final class AuthController extends Controller
             >= self::MAX_LOGIN_ATTEMPTS;
     }
 
-    /**
-     * Record a failed login attempt.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Private: Record Login Failure
+    |--------------------------------------------------------------------------
+    */
+
     private function recordLoginFailure(): void
     {
         $attempts = Session::get(
