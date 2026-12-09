@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use App\Core\View;
+use App\Core\Csrf;
 use App\Models\CartItem;
 
-/** @var array $cart */
+/** @var array<string, mixed> $cart */
 /** @var array<int, int> $pendingItems */
 
 $pendingItems = $pendingItems ?? [];
@@ -19,13 +20,16 @@ $pendingItems = $pendingItems ?? [];
 $e = static fn (mixed $value): string =>
     View::escape($value);
 
-$money = static fn (int $amount): string =>
-    number_format($amount, 0, ',', '.') . ' ₫';
+$money = static function (int $amount): string {
+    return preg_replace(
+        '/\B(?=(\d{3})+(?!\d))/',
+        '.',
+        (string) $amount
+    ) . ' ₫';
+};
 
 $csrfField = static fn (): string =>
-    '<input type="hidden" name="_token" value="'
-    . \App\Core\Csrf::field()
-    . '">';
+    Csrf::field();
 
 $imageUrl = static function (?string $path): ?string {
     if (
@@ -117,11 +121,10 @@ $icon = static function (string $name): string {
 
 /*
 |--------------------------------------------------------------------------
-| 03. Cart Presentation State
+| 03. Presentation State
 |--------------------------------------------------------------------------
 */
 
-/** @var array<string, mixed> $cart */
 $items = $cart['items'];
 
 $isGuest = $cart['is_guest'];
@@ -149,31 +152,82 @@ $canApplyCoupon = !$isEmpty
 
 ?>
 
-<div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+<style>
+    #cart-page {
+        min-width: 0;
+    }
+
+    #cart-page .cart-wrap {
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    #cart-page .cart-money {
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #cart-page .cart-quantity-input {
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+
+    #cart-page .cart-quantity-input::-webkit-inner-spin-button,
+    #cart-page .cart-quantity-input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    #cart-page :is(a, button, input):focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+    }
+
+    @media (min-width: 1280px) and (min-height: 850px) {
+        #cart-summary-column {
+            position: sticky;
+            top: 8rem;
+        }
+    }
+</style>
+
+<div
+    id="cart-page"
+    class="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
+>
 
     <!-- Breadcrumb -->
+
     <nav
         aria-label="Đường dẫn"
-        class="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-500"
+        class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-500 sm:mb-6"
     >
-        <a href="/" class="hover:text-blue-600">
+        <a
+            href="/"
+            class="inline-flex min-h-11 items-center hover:text-blue-600"
+        >
             Trang chủ
         </a>
 
         <span aria-hidden="true">/</span>
 
-        <span class="font-medium text-slate-900" aria-current="page">
+        <span
+            class="font-medium text-slate-900"
+            aria-current="page"
+        >
             Giỏ hàng
         </span>
     </nav>
 
-    <!-- Page heading -->
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <!-- Page Heading -->
 
-        <div>
+    <header class="mb-5 flex min-w-0 flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+
+        <div class="min-w-0">
+
             <h1
                 id="cart-title"
-                class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+                class="cart-wrap text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
             >
                 Giỏ hàng của bạn
             </h1>
@@ -183,69 +237,76 @@ $canApplyCoupon = !$isEmpty
                 ·
                 <?= $e($cart['total_quantity']) ?> sản phẩm
             </p>
+
         </div>
 
         <a
             href="/products"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2 text-center text-sm font-semibold text-blue-600 hover:bg-blue-50 sm:w-auto"
         >
             <?= $icon('arrow-left') ?>
             Tiếp tục mua sắm
         </a>
 
-    </div>
+    </header>
 
-    <!-- Guest notification -->
+    <!-- Guest Notification -->
+
     <?php if ($isGuest): ?>
 
-        <div class="mb-6 flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
+        <section class="mb-5 flex min-w-0 items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-blue-800 sm:p-4">
 
             <?= $icon('user') ?>
 
-            <div class="flex-1">
+            <div class="min-w-0 flex-1">
+
                 <p class="font-semibold">
                     Bạn đang mua sắm với tư cách khách
                 </p>
 
-                <p class="mt-1 text-sm">
+                <p class="mt-1 text-sm leading-relaxed">
                     Hãy đăng nhập để đồng bộ giỏ hàng
                     vào tài khoản và tiến hành thanh toán.
                 </p>
 
                 <a
                     href="/login"
-                    class="mt-3 inline-block text-sm font-semibold underline"
+                    class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline"
                 >
                     Đăng nhập ngay
                 </a>
+
             </div>
 
-        </div>
+        </section>
 
     <?php endif; ?>
 
-    <!-- Pending guest cart -->
+    <!-- Pending Guest Cart -->
+
     <?php if ($pendingMerge): ?>
 
         <section
             id="cart-pending-merge"
-            class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5"
+            class="mb-5 min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-5"
         >
 
             <div class="flex items-start gap-3 text-amber-900">
 
                 <?= $icon('alert') ?>
 
-                <div>
+                <div class="min-w-0">
+
                     <h2 class="font-bold">
                         Còn sản phẩm chưa được gộp
                     </h2>
 
-                    <p class="mt-1 text-sm">
+                    <p class="mt-1 text-sm leading-relaxed">
                         Một số sản phẩm từ giỏ hàng trước
                         khi đăng nhập chưa thể được thêm
                         vào giỏ hàng hiện tại.
                     </p>
+
                 </div>
 
             </div>
@@ -254,9 +315,9 @@ $canApplyCoupon = !$isEmpty
 
                 <?php foreach ($pendingItems as $variantId => $quantity): ?>
 
-                    <li class="flex justify-between gap-3 rounded-lg bg-white/80 px-4 py-3 text-sm">
+                    <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/80 px-3 py-3 text-sm">
 
-                        <span class="text-slate-700">
+                        <span class="cart-wrap text-slate-700">
                             Mã biến thể #<?= $e($variantId) ?>
                         </span>
 
@@ -270,7 +331,7 @@ $canApplyCoupon = !$isEmpty
 
             </ul>
 
-            <div class="flex flex-wrap gap-3">
+            <div class="grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
 
                 <form action="/cart/merge" method="POST">
 
@@ -278,7 +339,7 @@ $canApplyCoupon = !$isEmpty
 
                     <button
                         type="submit"
-                        class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
+                        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800 sm:w-auto"
                     >
                         <?= $icon('refresh') ?>
                         Thử gộp lại
@@ -296,7 +357,7 @@ $canApplyCoupon = !$isEmpty
 
                     <button
                         type="submit"
-                        class="rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+                        class="min-h-11 w-full rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100 sm:w-auto"
                     >
                         Bỏ sản phẩm chưa gộp
                     </button>
@@ -309,44 +370,53 @@ $canApplyCoupon = !$isEmpty
 
     <?php endif; ?>
 
-    <!-- Unavailable products -->
+    <!-- Unavailable Products -->
+
     <?php if ($unavailableCount > 0): ?>
 
         <div
             id="cart-unavailable-warning"
             role="alert"
-            class="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
+            class="mb-5 flex min-w-0 items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-red-800 sm:p-4"
         >
 
             <?= $icon('alert') ?>
 
-            <div>
+            <div class="min-w-0">
+
                 <p class="font-semibold">
                     Có <?= $e($unavailableCount) ?>
                     dòng sản phẩm không khả dụng.
                 </p>
 
-                <p class="mt-1 text-sm">
+                <p class="mt-1 text-sm leading-relaxed">
                     Vui lòng điều chỉnh số lượng hoặc xóa
                     sản phẩm không còn khả dụng trước
                     khi thanh toán.
                 </p>
+
             </div>
 
         </div>
 
     <?php endif; ?>
 
-    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <!-- Main Layout -->
 
-        <!-- Product list -->
-        <section class="min-w-0">
+    <div class="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-6">
+
+        <!-- Product List -->
+
+        <section
+            aria-label="Danh sách sản phẩm trong giỏ hàng"
+            class="min-w-0"
+        >
 
             <?php if ($isEmpty): ?>
 
                 <div
                     id="cart-empty-state"
-                    class="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm"
+                    class="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center shadow-sm sm:px-6 sm:py-16"
                 >
 
                     <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-blue-50 text-blue-600">
@@ -380,7 +450,7 @@ $canApplyCoupon = !$isEmpty
 
                     <a
                         href="/products"
-                        class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+                        class="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto sm:px-6 sm:text-base"
                     >
                         Khám phá sản phẩm
                         <?= $icon('arrow-right') ?>
@@ -392,10 +462,10 @@ $canApplyCoupon = !$isEmpty
 
                 <div
                     id="cart-product-list"
-                    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm"
                 >
 
-                    <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-slate-200 bg-slate-50 px-3 py-4 sm:px-5">
 
                         <h2 class="font-bold text-slate-900">
                             Sản phẩm trong giỏ
@@ -407,7 +477,7 @@ $canApplyCoupon = !$isEmpty
 
                     </div>
 
-                    <div class="divide-y divide-slate-100">
+                    <div class="divide-y divide-slate-200">
 
                         <?php foreach ($items as $item): ?>
 
@@ -427,10 +497,6 @@ $canApplyCoupon = !$isEmpty
                                 $item['thumbnail']
                             );
 
-                            /*
-                             * Allow reductions even if the
-                             * current quantity exceeds stock.
-                             */
                             $maxQuantity = min(
                                 CartItem::MAX_QUANTITY,
                                 $isActive
@@ -455,46 +521,53 @@ $canApplyCoupon = !$isEmpty
 
                             <article
                                 data-cart-item="<?= $e($variantId) ?>"
-                                class="p-4 sm:p-5"
+                                class="min-w-0 p-3 sm:p-5"
                             >
 
-                                <div class="flex items-start gap-4">
+                                <!-- Product Information -->
+
+                                <div class="flex min-w-0 items-start gap-3 sm:gap-4">
 
                                     <!-- Thumbnail -->
-                                    <div class="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 sm:h-28 sm:w-28">
 
-                                        <?php if ($thumbnail !== null): ?>
+                                    <div class="relative flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 sm:h-28 sm:w-28">
 
-                                            <img
-                                                src="<?= $e($thumbnail) ?>"
-                                                alt="<?= $e($item['product_name']) ?>"
-                                                class="h-full w-full object-contain p-2"
-                                                loading="lazy"
-                                                decoding="async"
-                                            >
-
-                                        <?php else: ?>
+                                        <div class="absolute inset-0 flex items-center justify-center text-slate-300">
 
                                             <svg
                                                 viewBox="0 0 24 24"
                                                 fill="none"
                                                 stroke="currentColor"
                                                 stroke-width="1.2"
-                                                class="h-12 w-12 text-slate-300"
+                                                class="h-10 w-10 sm:h-12 sm:w-12"
                                                 aria-hidden="true"
                                             >
                                                 <rect x="6" y="2" width="12" height="20" rx="2"/>
                                                 <path d="M11 18h2"/>
                                             </svg>
 
+                                        </div>
+
+                                        <?php if ($thumbnail !== null): ?>
+
+                                            <img
+                                                src="<?= $e($thumbnail) ?>"
+                                                alt="<?= $e($item['product_name']) ?>"
+                                                class="relative h-full w-full rounded-xl bg-slate-50 object-contain p-1 sm:p-2"
+                                                loading="lazy"
+                                                decoding="async"
+                                                data-cart-image
+                                            >
+
                                         <?php endif; ?>
 
                                     </div>
 
-                                    <!-- Product information -->
+                                    <!-- Product Details -->
+
                                     <div class="min-w-0 flex-1">
 
-                                        <h3 class="break-words font-bold text-slate-900 sm:text-lg">
+                                        <h3 class="cart-wrap text-sm font-bold leading-snug text-slate-900 sm:text-lg">
 
                                             <?php if ($productUrl !== null): ?>
 
@@ -513,11 +586,11 @@ $canApplyCoupon = !$isEmpty
 
                                         </h3>
 
-                                        <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
+                                        <div class="mt-2 flex min-w-0 flex-wrap gap-1.5 text-xs text-slate-600">
 
                                             <?php if ($item['storage'] !== null): ?>
 
-                                                <span class="rounded-md bg-slate-100 px-2 py-1">
+                                                <span class="cart-wrap max-w-full rounded-md bg-slate-100 px-2 py-1">
                                                     <?= $e($item['storage']) ?>
                                                 </span>
 
@@ -525,7 +598,7 @@ $canApplyCoupon = !$isEmpty
 
                                             <?php if ($item['color'] !== null): ?>
 
-                                                <span class="rounded-md bg-slate-100 px-2 py-1">
+                                                <span class="cart-wrap max-w-full rounded-md bg-slate-100 px-2 py-1">
                                                     <?= $e($item['color']) ?>
                                                 </span>
 
@@ -535,17 +608,18 @@ $canApplyCoupon = !$isEmpty
 
                                         <?php if ($item['sku'] !== null): ?>
 
-                                            <p class="mt-2 break-all text-xs text-slate-400">
+                                            <p class="cart-wrap mt-2 text-xs text-slate-500">
                                                 SKU: <?= $e($item['sku']) ?>
                                             </p>
 
                                         <?php endif; ?>
 
-                                        <p class="mt-2 font-semibold text-red-600">
+                                        <p class="cart-money mt-2 text-sm font-bold text-red-600 sm:text-base">
                                             <?= $e($money($item['price'])) ?>
                                         </p>
 
-                                        <!-- Availability status -->
+                                        <!-- Availability -->
+
                                         <div class="mt-2 text-xs font-medium">
 
                                             <?php if (!$isActive): ?>
@@ -568,9 +642,11 @@ $canApplyCoupon = !$isEmpty
 
                                             <?php else: ?>
 
-                                                <span class="inline-flex items-center gap-1 text-emerald-600">
+                                                <span class="inline-flex items-center gap-1 text-emerald-700">
                                                     <?= $icon('check') ?>
-                                                    Còn hàng: <?= $e($stock) ?>
+                                                    <span class="cart-wrap">
+                                                        Còn hàng: <?= $e($stock) ?>
+                                                    </span>
                                                 </span>
 
                                             <?php endif; ?>
@@ -581,14 +657,15 @@ $canApplyCoupon = !$isEmpty
 
                                 </div>
 
-                                <!-- Item actions -->
-                                <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+                                <!-- Quantity And Price -->
+
+                                <div class="mt-4 grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
 
                                     <form
                                         action="/cart/update"
                                         method="POST"
                                         data-quantity-form
-                                        class="flex flex-wrap items-end gap-2"
+                                        class="min-w-0"
                                     >
 
                                         <?= $csrfField() ?>
@@ -599,22 +676,22 @@ $canApplyCoupon = !$isEmpty
                                             value="<?= $e($variantId) ?>"
                                         >
 
-                                        <div>
+                                        <label
+                                            for="quantity-<?= $e($variantId) ?>"
+                                            class="mb-2 block text-xs font-medium text-slate-600"
+                                        >
+                                            Số lượng
+                                        </label>
 
-                                            <label
-                                                for="quantity-<?= $e($variantId) ?>"
-                                                class="mb-1 block text-xs font-medium text-slate-500"
-                                            >
-                                                Số lượng
-                                            </label>
+                                        <div class="flex min-w-0 flex-wrap items-center gap-2">
 
-                                            <div class="inline-flex overflow-hidden rounded-lg border border-slate-300">
+                                            <div class="inline-flex min-w-0 max-w-full items-center rounded-lg border border-slate-300">
 
                                                 <button
                                                     type="button"
                                                     data-quantity-minus
                                                     aria-label="Giảm số lượng"
-                                                    class="flex h-10 w-9 items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                                                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-l-lg text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                                                     <?= $quantity <= 1 ? 'disabled' : '' ?>
                                                 >
                                                     <?= $icon('minus') ?>
@@ -630,14 +707,14 @@ $canApplyCoupon = !$isEmpty
                                                     value="<?= $e($quantity) ?>"
                                                     required
                                                     inputmode="numeric"
-                                                    class="h-10 w-24 border-x border-slate-200 bg-white text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+                                                    class="cart-quantity-input h-11 w-16 min-w-0 border-x border-slate-200 bg-white px-1 text-center text-base font-semibold outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 sm:w-20"
                                                 >
 
                                                 <button
                                                     type="button"
                                                     data-quantity-plus
                                                     aria-label="Tăng số lượng"
-                                                    class="flex h-10 w-9 items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                                                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-r-lg text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                                                     <?= $quantity >= $maxQuantity ? 'disabled' : '' ?>
                                                 >
                                                     <?= $icon('plus') ?>
@@ -645,24 +722,24 @@ $canApplyCoupon = !$isEmpty
 
                                             </div>
 
-                                        </div>
+                                            <button
+                                                type="submit"
+                                                class="min-h-11 flex-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 sm:flex-none"
+                                            >
+                                                Cập nhật
+                                            </button>
 
-                                        <button
-                                            type="submit"
-                                            class="h-10 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                                        >
-                                            Cập nhật
-                                        </button>
+                                        </div>
 
                                     </form>
 
-                                    <div class="ml-auto text-right">
+                                    <div class="min-w-0 rounded-xl bg-slate-50 p-3 xl:bg-transparent xl:p-0 xl:text-right">
 
                                         <p class="text-xs text-slate-500">
                                             Thành tiền
                                         </p>
 
-                                        <p class="mt-1 break-all text-lg font-bold text-red-600">
+                                        <p class="cart-money mt-1 text-lg font-bold text-red-600">
                                             <?= $e($money($item['line_total'])) ?>
                                         </p>
 
@@ -670,8 +747,9 @@ $canApplyCoupon = !$isEmpty
 
                                 </div>
 
-                                <!-- Remove product -->
-                                <div class="mt-4 flex justify-end">
+                                <!-- Remove Product -->
+
+                                <div class="mt-2 flex justify-end">
 
                                     <form
                                         action="/cart/remove"
@@ -689,7 +767,7 @@ $canApplyCoupon = !$isEmpty
 
                                         <button
                                             type="submit"
-                                            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-red-600"
+                                            class="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600"
                                         >
                                             <?= $icon('trash') ?>
                                             Xóa sản phẩm
@@ -705,8 +783,9 @@ $canApplyCoupon = !$isEmpty
 
                     </div>
 
-                    <!-- Clear cart -->
-                    <div class="flex justify-end border-t border-slate-200 px-5 py-4">
+                    <!-- Clear Cart -->
+
+                    <div class="border-t border-slate-200 px-3 py-3 sm:flex sm:justify-end sm:px-5">
 
                         <form
                             action="/cart/clear"
@@ -718,7 +797,7 @@ $canApplyCoupon = !$isEmpty
 
                             <button
                                 type="submit"
-                                class="inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-800"
+                                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 sm:w-auto"
                             >
                                 <?= $icon('trash') ?>
                                 Xóa toàn bộ giỏ hàng
@@ -734,12 +813,17 @@ $canApplyCoupon = !$isEmpty
 
         </section>
 
-        <!-- Order summary -->
-        <aside class="min-w-0 lg:sticky lg:top-28">
+        <!-- Order Summary -->
+
+        <aside
+            id="cart-summary-column"
+            aria-label="Thông tin thanh toán"
+            class="min-w-0"
+        >
 
             <section
                 id="cart-summary"
-                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:p-4 xl:p-6"
             >
 
                 <h2 class="text-lg font-bold text-slate-900">
@@ -747,7 +831,8 @@ $canApplyCoupon = !$isEmpty
                 </h2>
 
                 <!-- Coupon -->
-                <div class="mt-5 border-b border-slate-200 pb-5">
+
+                <div class="mt-5 min-w-0 border-b border-slate-200 pb-5">
 
                     <div class="mb-3 flex items-center gap-2 font-semibold text-slate-700">
                         <?= $icon('ticket') ?>
@@ -756,13 +841,13 @@ $canApplyCoupon = !$isEmpty
 
                     <?php if ($couponCode !== null): ?>
 
-                        <div class="mb-3 rounded-lg border p-3 <?= $couponInvalid
+                        <div class="mb-3 min-w-0 rounded-lg border p-3 <?= $couponInvalid
                             ? 'border-red-200 bg-red-50'
                             : 'border-emerald-200 bg-emerald-50' ?>">
 
-                            <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
 
-                                <span class="break-all text-sm font-bold <?= $couponInvalid
+                                <span class="cart-wrap text-sm font-bold <?= $couponInvalid
                                     ? 'text-red-700'
                                     : 'text-emerald-700' ?>">
                                     <?= $e($couponCode) ?>
@@ -777,7 +862,7 @@ $canApplyCoupon = !$isEmpty
 
                                     <button
                                         type="submit"
-                                        class="text-xs font-semibold text-red-600 hover:underline"
+                                        class="min-h-11 rounded-lg px-2 text-sm font-semibold text-red-600 hover:bg-red-100"
                                     >
                                         Gỡ mã
                                     </button>
@@ -786,7 +871,7 @@ $canApplyCoupon = !$isEmpty
 
                             </div>
 
-                            <p class="mt-2 text-xs <?= $couponInvalid
+                            <p class="mt-2 text-xs leading-relaxed <?= $couponInvalid
                                 ? 'text-red-700'
                                 : 'text-emerald-700' ?>">
 
@@ -815,7 +900,7 @@ $canApplyCoupon = !$isEmpty
                     <form
                         action="/cart/coupon/apply"
                         method="POST"
-                        class="flex gap-2"
+                        class="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_auto]"
                     >
 
                         <?= $csrfField() ?>
@@ -831,14 +916,15 @@ $canApplyCoupon = !$isEmpty
                             maxlength="50"
                             placeholder="Nhập mã giảm giá"
                             autocomplete="off"
+                            autocapitalize="characters"
                             required
-                            class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm uppercase outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                            class="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-base uppercase outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
                             <?= !$canApplyCoupon ? 'disabled' : '' ?>
                         >
 
                         <button
                             type="submit"
-                            class="shrink-0 rounded-lg bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="min-h-11 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                             <?= !$canApplyCoupon ? 'disabled' : '' ?>
                         >
                             Áp dụng
@@ -848,7 +934,7 @@ $canApplyCoupon = !$isEmpty
 
                     <?php if (!$canApplyCoupon): ?>
 
-                        <p class="mt-2 text-xs text-slate-500">
+                        <p class="mt-2 text-xs leading-relaxed text-slate-500">
                             Giỏ hàng cần có sản phẩm khả dụng
                             và giá trị hợp lệ để áp dụng mã.
                         </p>
@@ -857,40 +943,48 @@ $canApplyCoupon = !$isEmpty
 
                 </div>
 
-                <!-- Monetary summary -->
+                <!-- Monetary Summary -->
+
                 <dl class="space-y-4 py-5 text-sm">
 
-                    <div class="flex justify-between gap-3">
+                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+
                         <dt class="text-slate-500">
                             Tổng số lượng
                         </dt>
 
-                        <dd class="font-medium text-slate-900">
+                        <dd class="cart-money text-right font-medium text-slate-900">
                             <?= $e($cart['total_quantity']) ?>
                         </dd>
+
                     </div>
 
-                    <div class="flex justify-between gap-3">
+                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3">
+
                         <dt class="text-slate-500">
                             Tạm tính
                         </dt>
 
-                        <dd class="break-all text-right font-semibold text-slate-900">
+                        <dd class="cart-money text-right font-semibold text-slate-900">
                             <?= $e($money($cart['subtotal'])) ?>
                         </dd>
+
                     </div>
 
-                    <div class="flex justify-between gap-3">
+                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3">
+
                         <dt class="text-slate-500">
                             Giảm giá
                         </dt>
 
-                        <dd class="break-all text-right font-semibold text-emerald-600">
+                        <dd class="cart-money text-right font-semibold text-emerald-700">
                             -<?= $e($money($cart['discount'])) ?>
                         </dd>
+
                     </div>
 
-                    <div class="flex justify-between gap-3">
+                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+
                         <dt class="text-slate-500">
                             Phí vận chuyển
                         </dt>
@@ -898,11 +992,12 @@ $canApplyCoupon = !$isEmpty
                         <dd class="text-right text-slate-500">
                             Chưa tính
                         </dd>
+
                     </div>
 
                 </dl>
 
-                <div class="flex items-start justify-between gap-3 border-t border-slate-200 pt-5">
+                <div class="grid min-w-0 gap-2 border-t border-slate-200 pt-5">
 
                     <span class="font-bold text-slate-900">
                         Tổng cộng
@@ -910,7 +1005,7 @@ $canApplyCoupon = !$isEmpty
 
                     <span
                         id="cart-total"
-                        class="break-all text-right text-xl font-bold text-red-600"
+                        class="cart-money text-right text-xl font-bold text-red-600 sm:text-2xl"
                     >
                         <?= $e($money($cart['total'])) ?>
                     </span>
@@ -918,14 +1013,15 @@ $canApplyCoupon = !$isEmpty
                 </div>
 
                 <!-- Checkout -->
-                <div class="mt-6">
+
+                <div class="mt-6 min-w-0">
 
                     <?php if ($isEmpty): ?>
 
                         <button
                             type="button"
                             disabled
-                            class="w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-3.5 font-semibold text-slate-500"
+                            class="min-h-12 w-full cursor-not-allowed rounded-xl bg-slate-200 px-3 py-3 text-sm font-semibold text-slate-500"
                         >
                             Giỏ hàng đang trống
                         </button>
@@ -934,9 +1030,11 @@ $canApplyCoupon = !$isEmpty
 
                         <a
                             href="/login"
-                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-center font-semibold text-white hover:bg-blue-700"
+                            class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"
                         >
-                            Đăng nhập để thanh toán
+                            <span class="min-w-0">
+                                Đăng nhập để thanh toán
+                            </span>
                             <?= $icon('arrow-right') ?>
                         </a>
 
@@ -945,9 +1043,11 @@ $canApplyCoupon = !$isEmpty
                         <a
                             id="cart-checkout-link"
                             href="/checkout"
-                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-center font-semibold text-white hover:bg-blue-700"
+                            class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"
                         >
-                            Tiến hành thanh toán
+                            <span class="min-w-0">
+                                Tiến hành thanh toán
+                            </span>
                             <?= $icon('arrow-right') ?>
                         </a>
 
@@ -957,7 +1057,7 @@ $canApplyCoupon = !$isEmpty
                             id="cart-checkout-disabled"
                             type="button"
                             disabled
-                            class="w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-3.5 font-semibold text-slate-500"
+                            class="min-h-12 w-full cursor-not-allowed rounded-xl bg-slate-200 px-3 py-3 text-sm font-semibold text-slate-500"
                         >
                             Chưa thể thanh toán
                         </button>
@@ -1001,16 +1101,17 @@ $canApplyCoupon = !$isEmpty
 
             </section>
 
-            <!-- Payment information -->
-            <section class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+            <!-- Payment Information -->
+
+            <section class="mt-4 min-w-0 rounded-xl border border-slate-200 bg-white p-4">
 
                 <div class="flex items-start gap-3">
 
-                    <span class="text-emerald-600">
+                    <span class="shrink-0 text-emerald-600">
                         <?= $icon('shield') ?>
                     </span>
 
-                    <div>
+                    <div class="min-w-0">
 
                         <h3 class="text-sm font-semibold text-slate-900">
                             Phương thức thanh toán
@@ -1049,13 +1150,45 @@ $canApplyCoupon = !$isEmpty
 (() => {
     'use strict';
 
+    const page = document.getElementById('cart-page');
+
+    if (!page) {
+        return;
+    }
+
     /*
     |--------------------------------------------------------------------------
-    | Quantity Controls
+    | 01. Image Fallback
     |--------------------------------------------------------------------------
     */
 
-    document.querySelectorAll('[data-quantity-form]')
+    page.querySelectorAll('[data-cart-image]')
+        .forEach((image) => {
+            const showFallback = () => {
+                image.hidden = true;
+                image.style.display = 'none';
+            };
+
+            image.addEventListener(
+                'error',
+                showFallback
+            );
+
+            if (
+                image.complete
+                && image.naturalWidth === 0
+            ) {
+                showFallback();
+            }
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | 02. Quantity Controls
+    |--------------------------------------------------------------------------
+    */
+
+    page.querySelectorAll('[data-quantity-form]')
         .forEach((form) => {
             const input = form.querySelector(
                 'input[name="quantity"]'
@@ -1130,11 +1263,13 @@ $canApplyCoupon = !$isEmpty
             });
 
             form.addEventListener('submit', (event) => {
+                const value = Number(input.value);
+
                 if (
                     !/^[1-9][0-9]*$/.test(input.value)
-                    || !Number.isSafeInteger(Number(input.value))
-                    || Number(input.value) < min
-                    || Number(input.value) > max
+                    || !Number.isSafeInteger(value)
+                    || value < min
+                    || value > max
                 ) {
                     event.preventDefault();
 
@@ -1149,16 +1284,19 @@ $canApplyCoupon = !$isEmpty
 
     /*
     |--------------------------------------------------------------------------
-    | Destructive Action Confirmation
+    | 03. Destructive Action Confirmation
     |--------------------------------------------------------------------------
     */
 
-    document.querySelectorAll('form[data-confirm]')
+    page.querySelectorAll('form[data-confirm]')
         .forEach((form) => {
             form.addEventListener('submit', (event) => {
                 const message = form.dataset.confirm;
 
-                if (message && !window.confirm(message)) {
+                if (
+                    message
+                    && !window.confirm(message)
+                ) {
                     event.preventDefault();
                 }
             });
