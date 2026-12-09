@@ -345,6 +345,7 @@ final class TestSummary
 |--------------------------------------------------------------------------
 */
 
+
 function verifyLocalServer(): bool
 {
     $handle = curl_init(
@@ -376,12 +377,17 @@ function verifyLocalServer(): bool
             && $status === 200
             && str_contains(
                 $body,
-                'Phone Store - MVC Core is running!'
+                'id="home-hero-title"'
+            )
+            && str_contains(
+                $body,
+                'id="home-latest-products"'
             );
     } finally {
         curl_close($handle);
     }
 }
+
 
 /*
 |--------------------------------------------------------------------------
@@ -531,7 +537,10 @@ try {
             'app/Core/Session.php',
             'app/Core/Csrf.php',
             'app/Core/Validator.php',
-            'app/Core/Upload.php',
+            'app/Controllers/HomeController.php',
+            'app/Views/layouts/main.php',
+            'app/Views/layouts/admin.php',
+            'app/Views/home/index.php',
             'app/Services/CartService.php',
             'app/Services/CheckoutService.php',
             'app/Services/OrderService.php',
@@ -630,6 +639,7 @@ try {
             \App\Core\Csrf::class,
             \App\Core\Validator::class,
             \App\Core\Upload::class,
+            \App\Controllers\HomeController::class,
             \App\Models\User::class,
             \App\Models\Product::class,
             \App\Models\ProductVariant::class,
