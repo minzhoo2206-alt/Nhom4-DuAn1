@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\HomeController;
 use App\Controllers\AuthController;
 use App\Controllers\BrandController;
 use App\Controllers\CatalogController;
@@ -140,107 +141,12 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    // Temporary homepage.
-    $router->get('/', static function (): string {
-        $user = Auth::user();
 
-        $success = Session::getFlash('success');
-
-        $html = '<!DOCTYPE html>';
-        $html .= '<html lang="vi">';
-        $html .= '<head>';
-        $html .= '<meta charset="UTF-8">';
-        $html .= '<meta name="viewport" ';
-        $html .= 'content="width=device-width, initial-scale=1">';
-        $html .= '<title>PhoneStore - Trang chủ</title>';
-        $html .= '</head>';
-        $html .= '<body>';
-
-        $html .= '<h1>PhoneStore</h1>';
-        $html .= '<p>Phone Store - MVC Core is running!</p>';
-
-        $html .= '<p>';
-        $html .= '<a href="/products">Xem danh sách điện thoại</a>';
-        $html .= '</p>';
-
-        // Guest and customer cart navigation.
-        if ($user === null || Auth::isCustomer()) {
-            $html .= '<p>';
-            $html .= '<a href="/cart">Giỏ hàng</a>';
-            $html .= '</p>';
-        }
-
-        if (is_string($success) && $success !== '') {
-            $html .= '<p role="status">';
-            $html .= View::escape($success);
-            $html .= '</p>';
-        }
-
-        if ($user === null) {
-            $html .= '<p>Bạn chưa đăng nhập.</p>';
-
-            $html .= '<a href="/login">Đăng nhập</a>';
-            $html .= ' | ';
-            $html .= '<a href="/register">Đăng ký</a>';
-
-        } else {
-            $html .= '<p>Xin chào, ';
-            $html .= View::escape($user['name']);
-            $html .= '!</p>';
-
-            $html .= '<p>Email: ';
-            $html .= View::escape($user['email']);
-            $html .= '</p>';
-
-            $html .= '<p>Vai trò: ';
-            $html .= Auth::isAdmin()
-                ? 'Admin'
-                : 'Customer';
-            $html .= '</p>';
-
-            // Admin navigation.
-            if (Auth::isAdmin()) {
-                $html .= '<p>';
-                $html .= '<a href="/admin">Trang quản trị</a>';
-                $html .= '</p>';
-            }
-
-            // Customer commerce navigation.
-            if (Auth::isCustomer()) {
-                $html .= '<ul>';
-
-                $html .= '<li>';
-                $html .= '<a href="/checkout">Thanh toán</a>';
-                $html .= '</li>';
-
-                $html .= '<li>';
-                $html .= '<a href="/orders">Đơn hàng của tôi</a>';
-                $html .= '</li>';
-
-                $html .= '<li>';
-                $html .= '<a href="/addresses">Địa chỉ nhận hàng</a>';
-                $html .= '</li>';
-
-                $html .= '</ul>';
-            }
-
-            // Secure logout form.
-            $html .= '<form action="/logout" method="POST">';
-
-            $html .= Csrf::field();
-
-            $html .= '<button type="submit">';
-            $html .= 'Đăng xuất';
-            $html .= '</button>';
-
-            $html .= '</form>';
-        }
-
-        $html .= '</body>';
-        $html .= '</html>';
-
-        return $html;
-    });
+    // Homepage.
+    $router->get(
+        '/',
+        [HomeController::class, 'index']
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -917,7 +823,6 @@ try {
         $_SERVER['REQUEST_METHOD'] ?? 'GET',
         $_SERVER['REQUEST_URI'] ?? '/'
     );
-
 } catch (Throwable $exception) {
     /*
     |--------------------------------------------------------------------------
