@@ -185,7 +185,7 @@ final class TestHttpClient
             CURLOPT_PROXY => '',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP,
             CURLOPT_USERAGENT =>
-                'PhoneStore-HTTP-Security-Test/1.0',
+            'PhoneStore-HTTP-Security-Test/1.0',
         ]);
 
         curl_setopt(
@@ -294,7 +294,7 @@ final class TestHttpClient
         if ($body === false) {
             throw new RuntimeException(
                 'HTTP connection failed: '
-                . curl_error($this->handle)
+                    . curl_error($this->handle)
             );
         }
 
@@ -308,7 +308,7 @@ final class TestHttpClient
             'headers' => $this->headers,
             'body' => (string) $body,
             'location' =>
-                $this->headers['location'][0] ?? null,
+            $this->headers['location'][0] ?? null,
         ];
     }
 
@@ -386,11 +386,11 @@ function expectStatus(
 ): void {
     check(
         $name
-        . ' [expected '
-        . $expected
-        . ', actual '
-        . $response['status']
-        . ']',
+            . ' [expected '
+            . $expected
+            . ', actual '
+            . $response['status']
+            . ']',
         $response['status'] === $expected
     );
 }
@@ -408,7 +408,7 @@ function expectRedirect(
             $statuses,
             true
         )
-        && $response['location'] === $location
+            && $response['location'] === $location
     );
 }
 
@@ -513,12 +513,14 @@ function cleanupFixtures(PDO $pdo): void
             )->fetchAll(PDO::FETCH_COLUMN);
 
             foreach ($orderIds as $orderId) {
-                foreach ([
-                    'coupon_usages',
-                    'order_status_histories',
-                    'payments',
-                    'order_items',
-                ] as $table) {
+                foreach (
+                    [
+                        'coupon_usages',
+                        'order_status_histories',
+                        'payments',
+                        'order_items',
+                    ] as $table
+                ) {
                     query(
                         $pdo,
                         "DELETE FROM {$table}
@@ -572,13 +574,15 @@ function cleanupFixtures(PDO $pdo): void
             );
         }
 
-        foreach ([
-            'product_variants',
-            'products',
-            'categories',
-            'brands',
-            'users',
-        ] as $table) {
+        foreach (
+            [
+                'product_variants',
+                'products',
+                'categories',
+                'brands',
+                'users',
+            ] as $table
+        ) {
             foreach ($fixtures[$table] as $id) {
                 query(
                     $pdo,
@@ -623,7 +627,6 @@ function cleanupFixtures(PDO $pdo): void
                 );
             }
         }
-
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -700,23 +703,44 @@ try {
 
     requireCondition(
         $home['status'] === 200
-        && str_contains(
-            $home['body'],
-            'Phone Store - MVC Core is running!'
-        ),
+            && str_contains(
+                $home['body'],
+                'id="home-hero-title"'
+            )
+            && str_contains(
+                $home['body'],
+                'id="home-latest-products"'
+            ),
         'Expected local PhoneStore homepage not found.'
     );
 
     check('Local application available', true);
 
+    check(
+        'Homepage hero section rendered',
+        str_contains(
+            $home['body'],
+            'id="home-hero-title"'
+        )
+    );
+
+    check(
+        'Homepage latest products section rendered',
+        str_contains(
+            $home['body'],
+            'id="home-latest-products"'
+        )
+    );
+
+
     $response = $guest->get('/test/database');
 
     requireCondition(
         $response['status'] === 200
-        && str_contains(
-            $response['body'],
-            'Database connection successful!'
-        ),
+            && str_contains(
+                $response['body'],
+                'Database connection successful!'
+            ),
         'Local database test route failed.'
     );
 
@@ -733,23 +757,25 @@ try {
 
     check('Expected database selected', true);
 
-    foreach ([
-        'users',
-        'roles',
-        'addresses',
-        'categories',
-        'brands',
-        'products',
-        'product_variants',
-        'inventory_transactions',
-        'carts',
-        'cart_items',
-        'orders',
-        'order_items',
-        'payments',
-        'coupon_usages',
-        'order_status_histories',
-    ] as $table) {
+    foreach (
+        [
+            'users',
+            'roles',
+            'addresses',
+            'categories',
+            'brands',
+            'products',
+            'product_variants',
+            'inventory_transactions',
+            'carts',
+            'cart_items',
+            'orders',
+            'order_items',
+            'payments',
+            'coupon_usages',
+            'order_status_histories',
+        ] as $table
+    ) {
         $engine = query(
             $pdo,
             'SELECT ENGINE
@@ -853,7 +879,7 @@ try {
     check(
         'Router parameter and query string handled',
         $response['status'] === 200
-        && $response['body']
+            && $response['body']
             === 'Router parameter: 123'
     );
 
@@ -948,14 +974,16 @@ try {
 
     section('D. GUEST AUTHORIZATION');
 
-    foreach ([
-        '/admin',
-        '/admin/orders',
-        '/admin/coupons',
-        '/checkout',
-        '/orders',
-        '/addresses',
-    ] as $path) {
+    foreach (
+        [
+            '/admin',
+            '/admin/orders',
+            '/admin/coupons',
+            '/checkout',
+            '/orders',
+            '/addresses',
+        ] as $path
+    ) {
         expectRedirect(
             'Guest denied access to ' . $path,
             $guest->get($path),
@@ -978,20 +1006,22 @@ try {
     check(
         'CSRF token has 64 hex characters',
         strlen($guestToken) === 64
-        && ctype_xdigit($guestToken)
+            && ctype_xdigit($guestToken)
     );
 
-    foreach ([
-        '/login',
-        '/register',
-        '/logout',
-        '/cart/add',
-        '/cart/update',
-        '/cart/remove',
-        '/cart/clear',
-        '/cart/coupon/apply',
-        '/cart/coupon/remove',
-    ] as $path) {
+    foreach (
+        [
+            '/login',
+            '/register',
+            '/logout',
+            '/cart/add',
+            '/cart/update',
+            '/cart/remove',
+            '/cart/clear',
+            '/cart/coupon/apply',
+            '/cart/coupon/remove',
+        ] as $path
+    ) {
         expectStatus(
             'Missing CSRF rejected: ' . $path,
             $guest->post($path),
@@ -1167,8 +1197,7 @@ try {
 
     check(
         'Test inventory initialized',
-        (int) $variants->findById($variantId)
-            ['stock'] === 10
+        (int) $variants->findById($variantId)['stock'] === 10
     );
 
     /*
@@ -1284,18 +1313,45 @@ try {
         [303]
     );
 
+
     $customerHome = $customer->get('/');
 
     requireCondition(
         $customerHome['status'] === 200
-        && str_contains(
-            $customerHome['body'],
-            $customerEmail
-        ),
+            && str_contains(
+                $customerHome['body'],
+                'id="home-hero-title"'
+            )
+            && str_contains(
+                $customerHome['body'],
+                'id="home-latest-products"'
+            ),
+        'Authenticated homepage failed to render.'
+    );
+
+    $authenticatedLogin = $customer->get('/login');
+
+    requireCondition(
+        $authenticatedLogin['status'] === 302
+            && $authenticatedLogin['location'] === '/',
         'Customer login failed.'
     );
 
     check('Customer authenticated through HTTP', true);
+
+    check(
+        'Authenticated homepage rendered',
+        $customerHome['status'] === 200
+    );
+
+    check(
+        'Authenticated homepage displays customer name',
+        str_contains(
+            $customerHome['body'],
+            \App\Core\View::escape($tag . ' Customer')
+        )
+    );
+
 
     check(
         'Guest cart merged into database',
@@ -1308,8 +1364,7 @@ try {
 
     check(
         'Cart merge does not deduct inventory',
-        (int) $variants->findById($variantId)
-            ['stock'] === 10
+        (int) $variants->findById($variantId)['stock'] === 10
     );
 
     $afterLoginSession = $customer->sessionId(
@@ -1321,7 +1376,7 @@ try {
     check(
         'Session ID regenerated after login',
         $afterLoginSession !== null
-        && $afterLoginSession !== $beforeLoginSession
+            && $afterLoginSession !== $beforeLoginSession
     );
 
     check(
@@ -1345,9 +1400,9 @@ try {
         [],
         [
             'Cookie: '
-            . $sessionName
-            . '='
-            . $beforeLoginSession,
+                . $sessionName
+                . '='
+                . $beforeLoginSession,
         ]
     );
 
@@ -1365,12 +1420,14 @@ try {
 
     section('I. CUSTOMER ROLE AND VALIDATION');
 
-    foreach ([
-        '/admin',
-        '/admin/orders',
-        '/admin/coupons',
-        '/admin/products',
-    ] as $path) {
+    foreach (
+        [
+            '/admin',
+            '/admin/orders',
+            '/admin/coupons',
+            '/admin/products',
+        ] as $path
+    ) {
         expectStatus(
             'Customer denied admin page: ' . $path,
             $customer->get($path),
@@ -1392,13 +1449,15 @@ try {
         [302]
     );
 
-    foreach ([
-        '0',
-        '-1',
-        'abc',
-        '1.5',
-        '999999999999999999999999',
-    ] as $quantity) {
+    foreach (
+        [
+            '0',
+            '-1',
+            'abc',
+            '1.5',
+            '999999999999999999999999',
+        ] as $quantity
+    ) {
         $response = $customer->post('/cart/update', [
             '_token' => $customerToken,
             'variant_id' => $variantId,
@@ -1414,7 +1473,7 @@ try {
 
         check(
             'Invalid quantity preserves cart: '
-            . $quantity,
+                . $quantity,
             cartQuantity(
                 $pdo,
                 $customerId,
@@ -1562,8 +1621,7 @@ try {
 
     check(
         'Owned address updated successfully',
-        $addresses->findById($addressId)
-            ['recipient'] === $tag . ' Updated'
+        $addresses->findById($addressId)['recipient'] === $tag . ' Updated'
     );
 
     /*
@@ -1631,8 +1689,7 @@ try {
 
     check(
         'Invalid checkout preserves inventory',
-        (int) $variants->findById($variantId)
-            ['stock'] === 10
+        (int) $variants->findById($variantId)['stock'] === 10
     );
 
     check(
@@ -1693,8 +1750,7 @@ try {
 
     check(
         'HTTP checkout deducted correct stock',
-        (int) $variants->findById($variantId)
-            ['stock'] === 8
+        (int) $variants->findById($variantId)['stock'] === 8
     );
 
     check(
@@ -1757,8 +1813,7 @@ try {
 
     check(
         'Foreign cancellation preserves inventory',
-        (int) $variants->findById($variantId)
-            ['stock'] === 8
+        (int) $variants->findById($variantId)['stock'] === 8
     );
 
     expectStatus(
@@ -1811,12 +1866,14 @@ try {
 
     $adminToken = extractCsrf($adminHome);
 
-    foreach ([
-        '/checkout',
-        '/orders',
-        '/addresses',
-        '/cart',
-    ] as $path) {
+    foreach (
+        [
+            '/checkout',
+            '/orders',
+            '/addresses',
+            '/cart',
+        ] as $path
+    ) {
         expectStatus(
             'Admin denied customer route: ' . $path,
             $admin->get($path),
@@ -1853,11 +1910,11 @@ try {
     check(
         'Authorized admin confirm redirects',
         $response['status'] === 303
-        && is_string($response['location'])
-        && str_starts_with(
-            $response['location'],
-            '/admin/orders'
-        )
+            && is_string($response['location'])
+            && str_starts_with(
+                $response['location'],
+                '/admin/orders'
+            )
     );
 
     check(
@@ -1910,16 +1967,16 @@ try {
     check(
         'Malformed IPN rejected with gateway error',
         is_array($ipnBody)
-        && in_array(
-            $ipnBody['RspCode'] ?? '',
-            ['97', '99'],
-            true
-        )
+            && in_array(
+                $ipnBody['RspCode'] ?? '',
+                ['97', '99'],
+                true
+            )
     );
 
     $response = $ipnClient->get(
         '/payment/vnpay/ipn'
-        . '?vnp_TxnRef=1&vnp_TxnRef=2'
+            . '?vnp_TxnRef=1&vnp_TxnRef=2'
     );
 
     $ipnBody = json_decode(
@@ -1930,8 +1987,8 @@ try {
     check(
         'Duplicate IPN parameters rejected',
         $response['status'] === 200
-        && is_array($ipnBody)
-        && ($ipnBody['RspCode'] ?? '') === '99'
+            && is_array($ipnBody)
+            && ($ipnBody['RspCode'] ?? '') === '99'
     );
 
     expectRedirect(
@@ -2073,7 +2130,7 @@ try {
     check(
         'Logout regenerates session ID',
         $logoutSession !== null
-        && $logoutSession !== $authenticatedSession
+            && $logoutSession !== $authenticatedSession
     );
 
     $logoutToken = extractCsrf(
@@ -2093,9 +2150,9 @@ try {
         [],
         [
             'Cookie: '
-            . $sessionName
-            . '='
-            . $authenticatedSession,
+                . $sessionName
+                . '='
+                . $authenticatedSession,
         ]
     );
 
@@ -2159,15 +2216,13 @@ try {
 
     check(
         'Final fixture stock is correct',
-        (int) $variants->findById($variantId)
-            ['stock'] === 8
+        (int) $variants->findById($variantId)['stock'] === 8
     );
 
     check(
         'No database transaction left open',
         !$pdo->inTransaction()
     );
-
 } catch (Throwable $exception) {
     $fatal = true;
 
@@ -2186,7 +2241,6 @@ try {
         echo $exception->getMessage()
             . PHP_EOL;
     }
-
 } finally {
     section('CLEANUP');
 
@@ -2205,7 +2259,6 @@ try {
         }
 
         $cleanupPassed = true;
-
     } catch (Throwable $exception) {
         $fatal = true;
 
